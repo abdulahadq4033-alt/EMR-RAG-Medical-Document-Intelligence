@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local environment variants and database backups
+.env.*
+!.env.example
+.agents/mcp_config.json
+backups/
+*.dump
+*.sql.bak
