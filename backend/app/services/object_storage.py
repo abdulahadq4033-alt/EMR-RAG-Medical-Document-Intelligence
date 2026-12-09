@@ -36,25 +36,6 @@ class ObjectStorageProtocol(Protocol):
 
     def get_object(self, *, object_key: str) -> bytes: ...
 
-    def get_object(self, *, object_key: str) -> bytes:
-        response = None
-        try:
-            response = self._client.get_object(
-                bucket_name=self._bucket,
-                object_name=object_key,
-            )
-            return response.read()
-        except S3Error as exc:
-            if exc.code in {"NoSuchKey", "NoSuchBucket"}:
-                raise ObjectNotFoundError("Document object was not found") from exc
-            raise ObjectStorageError("Failed to read document object") from exc
-        except Exception as exc:
-            raise ObjectStorageError("Object storage unavailable") from exc
-        finally:
-            if response is not None:
-                response.close()
-                response.release_conn()
-
     def delete_object(self, *, object_key: str) -> None: ...
 
     def health_check(self) -> bool: ...

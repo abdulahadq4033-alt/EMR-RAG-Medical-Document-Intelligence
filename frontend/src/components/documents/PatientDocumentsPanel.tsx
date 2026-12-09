@@ -95,14 +95,21 @@ export function PatientDocumentsPanel({
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<unknown>(null);
   const [loadingInspector, setLoadingInspector] = useState(false);
+  const pendingDocIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (
-      documents.length > 0 &&
-      (!selectedDocId || !documents.some((d) => d.id === selectedDocId))
-    ) {
+    if (selectedDocId && documents.some((d) => d.id === selectedDocId)) {
+      if (pendingDocIdRef.current === selectedDocId) {
+        pendingDocIdRef.current = null;
+      }
+      return;
+    }
+    if (selectedDocId && pendingDocIdRef.current === selectedDocId) {
+      return;
+    }
+    if (documents.length > 0) {
       setSelectedDocId(documents[0].id);
-    } else if (documents.length === 0) {
+    } else {
       setSelectedDocId(null);
       setVersions([]);
       setSelectedVersionId(null);
@@ -243,6 +250,7 @@ export function PatientDocumentsPanel({
       setDisplayName("");
       if (fileInputRef.current) fileInputRef.current.value = "";
 
+      pendingDocIdRef.current = resp.document_id;
       setSelectedDocId(resp.document_id);
       await onRefresh();
 

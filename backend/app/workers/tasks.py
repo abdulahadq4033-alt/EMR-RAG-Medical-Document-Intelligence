@@ -1,8 +1,9 @@
 """Celery task entrypoints for asynchronous document ingestion."""
 
+import logging
 from uuid import UUID
 
-from celery import shared_task
+from celery import chain, shared_task
 
 from app.core.config import get_settings
 from app.database.connection import session_scope
@@ -15,6 +16,8 @@ from app.services.object_storage import MinioObjectStorage
 from app.services.vector_index_service import VectorIndexService
 from app.workers.ingestion import DocumentIngestionProcessor
 from app.workers.retry_policy import TransientProcessingError, classify_processing_error, compute_retry_countdown
+
+logger = logging.getLogger(__name__)
 
 
 @shared_task(
@@ -52,6 +55,26 @@ def ingest_document_version(
             ),
             countdown=outcome.retry_countdown,
         )
+
+    if outcome.status == "completed" and not outcome.skipped_already_completed:
+        try:
+            chain(
+                chunk_and_embed_document_version.si(
+                    hospital_id, str(outcome.document_version_id)
+                ),
+                index_document_version.si(
+                    hospital_id, str(outcome.document_version_id)
+                ),
+            ).apply_async()
+        except Exception as exc:
+            logger.warning(
+                "Failed to enqueue downstream chunk/index pipeline",
+                extra={
+                    "job_id": str(outcome.job_id),
+                    "document_version_id": str(outcome.document_version_id),
+                    "error_type": exc.__class__.__name__,
+                },
+            )
 
     return {
         "job_id": str(outcome.job_id),

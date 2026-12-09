@@ -75,7 +75,24 @@ describe("SOAP Documentation and MedGemma RAG Assistant", () => {
   });
 
   it("validates SOAP finalization and submits structured vitals", async () => {
-    createClinicalNoteMock.mockResolvedValue({
+    const existingNote = {
+      id: "note-old",
+      hospital_id: "h-1",
+      patient_id: "pat-1",
+      encounter_id: "enc-0",
+      author_user_id: "u-1",
+      note_type: "soap",
+      status: "final",
+      subjective: "Prior visit note.",
+      objective: "Normal.",
+      vitals_json: {},
+      assessment: "Prior stable.",
+      plan: "Continue.",
+      finalized_at: "2026-12-09T10:00:00Z",
+      created_at: "2026-12-09T10:00:00Z",
+      updated_at: "2026-12-09T10:00:00Z",
+    };
+    const newNote = {
       id: "note-1",
       hospital_id: "h-1",
       patient_id: "pat-1",
@@ -91,19 +108,21 @@ describe("SOAP Documentation and MedGemma RAG Assistant", () => {
       finalized_at: "2026-12-10T01:00:00Z",
       created_at: "2026-12-10T01:00:00Z",
       updated_at: "2026-12-10T01:00:00Z",
-    });
+    };
+    createClinicalNoteMock.mockResolvedValue(newNote);
 
     const onSaved = vi.fn();
-    render(
+    const { rerender } = render(
       <SoapNotesPanel
         patientId="pat-1"
         encounters={[]}
-        notes={[]}
+        notes={[existingNote]}
         onSaved={onSaved}
       />
     );
 
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /New Note/i }));
 
     // Finalize without required fields shows validation alert
     await user.click(screen.getByRole("button", { name: /Finalize Note/i }));
@@ -144,6 +163,19 @@ describe("SOAP Documentation and MedGemma RAG Assistant", () => {
       );
     });
     expect(onSaved).toHaveBeenCalled();
+
+    // Re-render with refreshed notes list and verify selection stays on the newly created note
+    rerender(
+      <SoapNotesPanel
+        patientId="pat-1"
+        encounters={[]}
+        notes={[newNote, existingNote]}
+        onSaved={onSaved}
+      />
+    );
+    expect(screen.getByLabelText(/S — Subjective/i)).toHaveValue(
+      "Synthetic dry cough for 3 days."
+    );
   });
 
   it("shows real backend MedGemma health and renders grounded citations", async () => {

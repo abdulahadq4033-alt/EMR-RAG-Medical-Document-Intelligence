@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   ClipboardPlus,
@@ -207,9 +207,19 @@ export function SoapNotesPanel({
   const [savingStatus, setSavingStatus] = useState<"draft" | "final" | null>(
     null
   );
+  const pendingSelectIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (selectedNoteId !== "new" && !notes.some((n) => n.id === selectedNoteId)) {
+    if (selectedNoteId !== "new") {
+      if (notes.some((n) => n.id === selectedNoteId)) {
+        if (pendingSelectIdRef.current === selectedNoteId) {
+          pendingSelectIdRef.current = null;
+        }
+        return;
+      }
+      if (pendingSelectIdRef.current === selectedNoteId) {
+        return;
+      }
       setSelectedNoteId(notes[0]?.id ?? "new");
     }
   }, [notes, selectedNoteId]);
@@ -294,6 +304,7 @@ export function SoapNotesPanel({
           ? "SOAP clinical note finalized and persisted."
           : "SOAP clinical note saved as draft."
       );
+      pendingSelectIdRef.current = saved.id;
       setSelectedNoteId(saved.id);
       await onSaved();
     } catch (err) {

@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
-import { apiRequest } from "@/services/api-client";
+import { API_BASE_URL } from "@/services/api-client";
 import { fetchAiHealth } from "@/services/queries";
 import type { AiHealthStatus } from "@/types/api";
 
@@ -30,9 +30,9 @@ export function SettingsPage() {
     setChecking(true);
     try {
       const [dbRes, aiRes] = await Promise.all([
-        apiRequest<ReadinessStatus>("/health/ready", { method: "GET" }).catch(
-          () => null
-        ),
+        fetch(`${API_BASE_URL}/health/ready`, { method: "GET" })
+          .then(async (resp) => (await resp.json()) as ReadinessStatus)
+          .catch(() => null),
         fetchAiHealth().catch(() => null),
       ]);
       setReadiness(dbRes);

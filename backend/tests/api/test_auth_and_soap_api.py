@@ -218,3 +218,150 @@ def test_clinical_notes_and_pdf_content_stream_endpoints(
     assert pdf_resp.headers["content-type"] == "application/pdf"
     assert pdf_resp.headers["x-content-type-options"] == "nosniff"
     assert pdf_resp.content.startswith(b"%PDF-1.7")
+
+
+def test_missing_pdf_blob_returns_404_and_finalized_soap_is_immutable(
+    unit_settings: Settings,
+) -> None:
+    from unittest.mock import MagicMock
+
+    from app.core.exceptions import AppError
+    from app.models.document import DocumentVersion
+    from app.modules.encounters.schemas import ClinicalNoteUpdate
+    from app.services.clinical_service import ClinicalRecordService
+    from app.services.document_service import DocumentService
+    from app.services.object_storage import ObjectNotFoundError, ObjectStorageError
+
+    hid = uuid4()
+    vid = uuid4()
+
+    class _MissingBlobStorage:
+        def build_object_key(self, **_kwargs) -> str:
+            return "k"
+
+        def put_object(self, **_kwargs) -> None:
+            return None
+
+        def get_object(self, *, object_key: str) -> bytes:
+            if object_key == "missing":
+                raise ObjectNotFoundError("not found")
+            raise ObjectStorageError("storage down")
+
+        def delete_object(self, **_kwargs) -> None:
+            return None
+
+        def health_check(self) -> bool:
+            return True
+
+    doc_service = DocumentService(
+        db=MagicMock(),
+        storage=_MissingBlobStorage(),
+        settings=unit_settings,
+    )
+    doc_service.documents = MagicMock()
+    doc_service.documents.get_version.return_value = DocumentVersion(
+        id=vid,
+        hospital_id=hid,
+        document_id=uuid4(),
+        version_number=1,
+        object_key="missing",
+        sha256="a" * 64,
+        mime_type="application/pdf",
+        size_bytes=128,
+        page_count=1,
+        processing_status="extracted",
+        uploaded_by=uuid4(),
+    )
+
+    try:
+        doc_service.get_version_pdf_bytes(hospital_id=hid, version_id=vid)
+        raise AssertionError("Expected 404 AppError")
+    except AppError as exc:
+        assert exc.status_code == status.HTTP_404_NOT_FOUND
+        assert exc.code == "RESOURCE_NOT_FOUND"
+
+    doc_service.documents.get_version.return_value.object_key = "outage"
+    try:
+        doc_service.get_version_pdf_bytes(hospital_id=hid, version_id=vid)
+        raise AssertionError("Expected 503 AppError")
+    except AppError as exc:
+        assert exc.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        assert exc.code == "DEPENDENCY_UNAVAILABLE"
+
+    clinical_service = ClinicalRecordService(MagicMock())
+    clinical_service.encounters = MagicMock()
+    clinical_service.encounters.get_note_by_id.return_value = ClinicalNote(
+        id=uuid4(),
+        hospital_id=hid,
+        patient_id=uuid4(),
+        encounter_id=uuid4(),
+        author_user_id=uuid4(),
+        note_type="soap",
+        status="final",
+        subjective="Initial",
+        objective="",
+        vitals_json={},
+        assessment="Initial",
+        plan="Initial",
+    )
+    try:
+        clinical_service.update_clinical_note(
+            hospital_id=hid,
+            note_id=uuid4(),
+            payload=ClinicalNoteUpdate(subjective="Tampered"),
+        )
+        raise AssertionError("Expected 409 AppError")
+    except AppError as exc:
+        assert exc.status_code == status.HTTP_409_CONFLICT
+        assert exc.code == "STATE_CONFLICT"
+
+
+def test_ingest_document_version_chains_chunking_and_indexing(monkeypatch) -> None:
+    from contextlib import contextmanager
+    from unittest.mock import MagicMock
+
+    from app.workers import tasks
+    from app.workers.ingestion import ProcessingOutcome
+
+    hid = str(uuid4())
+    jid = str(uuid4())
+    vid = uuid4()
+
+    @contextmanager
+    def _fake_scope():
+        yield MagicMock()
+
+    class _FakeProcessor:
+        def __init__(self, **_kwargs) -> None:
+            pass
+
+        def process_job(self, **_kwargs) -> ProcessingOutcome:
+            return ProcessingOutcome(
+                job_id=UUID(jid),
+                document_version_id=vid,
+                status="completed",
+                pages_extracted=2,
+                skipped_already_completed=False,
+            )
+
+    applied = []
+
+    class _FakeChain:
+        def __init__(self, *sigs) -> None:
+            self.sigs = sigs
+
+        def apply_async(self):
+            applied.append(self.sigs)
+
+    monkeypatch.setattr(tasks, "session_scope", _fake_scope)
+    monkeypatch.setattr(tasks, "MinioObjectStorage", lambda _s: MagicMock())
+    monkeypatch.setattr(tasks, "PdfPageExtractor", lambda **_kw: MagicMock())
+    monkeypatch.setattr(tasks, "DocumentIngestionProcessor", _FakeProcessor)
+    monkeypatch.setattr(tasks, "chain", lambda *sigs: _FakeChain(*sigs))
+
+    res = tasks.ingest_document_version.run(hid, jid)
+    assert res["status"] == "completed"
+    assert len(applied) == 1
+    assert len(applied[0]) == 2
+    assert applied[0][0].task == "app.workers.tasks.chunk_and_embed_document_version"
+    assert applied[0][1].task == "app.workers.tasks.index_document_version"

@@ -20,7 +20,11 @@ from app.models.document import (
 from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.schemas import DocumentType, DocumentUploadResponse
 from app.modules.patients.repository import PatientRepository
-from app.services.object_storage import ObjectStorageError, ObjectStorageProtocol
+from app.services.object_storage import (
+    ObjectNotFoundError,
+    ObjectStorageError,
+    ObjectStorageProtocol,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -311,6 +315,12 @@ class DocumentService:
             )
         try:
             content = self.storage.get_object(object_key=version.object_key)
+        except ObjectNotFoundError as exc:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Document PDF content was not found in storage.",
+            ) from exc
         except ObjectStorageError as exc:
             raise AppError(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
