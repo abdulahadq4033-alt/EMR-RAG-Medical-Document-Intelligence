@@ -1,0 +1,285 @@
+"""HTTP adapters for Ollama and OpenAI-compatible local model runtimes."""
+
+import json
+import time
+
+import httpx
+
+from app.ai.gateway.base import (
+    GenerationRequest,
+    GenerationResponse,
+    ModelGatewayProtocol,
+    ModelInvalidOutputError,
+    ModelRuntimeMetadata,
+    ModelTimeoutError,
+    ModelUnavailableError,
+    resolve_model_verification,
+)
+from app.core.config import Settings
+
+
+def _parse_json_object(raw_text: str) -> dict[str, object]:
+    stripped = raw_text.strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        if len(lines) >= 3 and lines[-1].strip().startswith("```"):
+            stripped = "\n".join(lines[1:-1]).strip()
+    try:
+        parsed = json.loads(stripped)
+    except json.JSONDecodeError as exc:
+        raise ModelInvalidOutputError("Model output was not valid JSON.") from exc
+    if not isinstance(parsed, dict):
+        raise ModelInvalidOutputError("Model output JSON root must be an object.")
+    return parsed
+
+
+class OllamaModelGateway:
+    """Provider adapter targeting a local Ollama HTTP runtime."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        model_id: str,
+        model_revision: str,
+        prompt_version: str,
+        timeout_seconds: float = 30.0,
+        verified: bool = False,
+        verification_note: str | None = None,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._timeout_seconds = timeout_seconds
+        self._client = client
+        self._metadata = ModelRuntimeMetadata(
+            provider="ollama",
+            model_id=model_id,
+            model_revision=model_revision,
+            runtime="ollama",
+            prompt_version=prompt_version,
+            verified=verified,
+            verification_note=verification_note,
+        )
+
+    @property
+    def metadata(self) -> ModelRuntimeMetadata:
+        return self._metadata
+
+    def _request(self, method: str, path: str, *, timeout: float, json_body: dict | None = None) -> httpx.Response:
+        if self._client is not None:
+            return self._client.request(
+                method, f"{self._base_url}{path}", json=json_body, timeout=timeout
+            )
+        with httpx.Client(timeout=timeout) as client:
+            return client.request(
+                method, f"{self._base_url}{path}", json=json_body
+            )
+
+    def generate(self, request: GenerationRequest) -> GenerationResponse:
+        timeout = request.timeout_seconds or self._timeout_seconds
+        payload: dict[str, object] = {
+            "model": self._metadata.model_id,
+            "stream": False,
+            "format": request.response_schema or "json",
+            "messages": [
+                {"role": "system", "content": request.system_prompt},
+                {"role": "user", "content": request.user_prompt},
+            ],
+            "options": {
+                "temperature": request.temperature,
+                "num_predict": request.max_tokens,
+            },
+        }
+        started = time.perf_counter()
+        try:
+            resp = self._request("POST", "/api/chat", timeout=timeout, json_body=payload)
+            resp.raise_for_status()
+        except httpx.TimeoutException as exc:
+            raise ModelTimeoutError("Model generation timed out.") from exc
+        except httpx.HTTPError as exc:
+            raise ModelUnavailableError("Model runtime is unavailable.") from exc
+
+        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        try:
+            data = resp.json()
+            raw_text = str(((data.get("message") or {}).get("content")) or "")
+        except Exception as exc:
+            raise ModelInvalidOutputError("Malformed response envelope from Ollama.") from exc
+
+        structured = _parse_json_object(raw_text)
+        return GenerationResponse(
+            raw_text=raw_text,
+            structured_payload=structured,
+            metadata=self._metadata,
+            latency_ms=latency_ms,
+        )
+
+    def health_check(self) -> dict[str, object]:
+        available = False
+        model_present = False
+        try:
+            resp = self._request("GET", "/api/tags", timeout=min(self._timeout_seconds, 5.0))
+            if resp.status_code == 200:
+                available = True
+                models = resp.json().get("models") or []
+                names = {str(m.get("name", "")) for m in models if isinstance(m, dict)}
+                model_present = self._metadata.model_id in names
+        except Exception:
+            available = False
+
+        return {
+            "available": available,
+            "model_present": model_present,
+            "provider": self._metadata.provider,
+            "model_id": self._metadata.model_id,
+            "verified": self._metadata.verified,
+            "verification_note": self._metadata.verification_note,
+        }
+
+
+class OpenAICompatibleGateway:
+    """Provider adapter targeting local OpenAI-compatible servers (vLLM/llama.cpp)."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        model_id: str,
+        model_revision: str,
+        prompt_version: str,
+        api_key: str | None = None,
+        timeout_seconds: float = 30.0,
+        verified: bool = False,
+        verification_note: str | None = None,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._api_key = api_key
+        self._timeout_seconds = timeout_seconds
+        self._client = client
+        self._metadata = ModelRuntimeMetadata(
+            provider="openai_compatible",
+            model_id=model_id,
+            model_revision=model_revision,
+            runtime="openai_compatible",
+            prompt_version=prompt_version,
+            verified=verified,
+            verification_note=verification_note,
+        )
+
+    @property
+    def metadata(self) -> ModelRuntimeMetadata:
+        return self._metadata
+
+    def _headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+        return headers
+
+    def _request(self, method: str, path: str, *, timeout: float, json_body: dict | None = None) -> httpx.Response:
+        if self._client is not None:
+            return self._client.request(
+                method,
+                f"{self._base_url}{path}",
+                headers=self._headers(),
+                json=json_body,
+                timeout=timeout,
+            )
+        with httpx.Client(timeout=timeout) as client:
+            return client.request(
+                method,
+                f"{self._base_url}{path}",
+                headers=self._headers(),
+                json=json_body,
+            )
+
+    def generate(self, request: GenerationRequest) -> GenerationResponse:
+        timeout = request.timeout_seconds or self._timeout_seconds
+        payload: dict[str, object] = {
+            "model": self._metadata.model_id,
+            "temperature": request.temperature,
+            "max_tokens": request.max_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": request.system_prompt},
+                {"role": "user", "content": request.user_prompt},
+            ],
+        }
+        started = time.perf_counter()
+        try:
+            resp = self._request(
+                "POST", "/v1/chat/completions", timeout=timeout, json_body=payload
+            )
+            resp.raise_for_status()
+        except httpx.TimeoutException as exc:
+            raise ModelTimeoutError("Model generation timed out.") from exc
+        except httpx.HTTPError as exc:
+            raise ModelUnavailableError("Model runtime is unavailable.") from exc
+
+        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        try:
+            data = resp.json()
+            raw_text = str(data["choices"][0]["message"]["content"])
+        except Exception as exc:
+            raise ModelInvalidOutputError(
+                "Malformed response envelope from OpenAI-compatible runtime."
+            ) from exc
+
+        structured = _parse_json_object(raw_text)
+        return GenerationResponse(
+            raw_text=raw_text,
+            structured_payload=structured,
+            metadata=self._metadata,
+            latency_ms=latency_ms,
+        )
+
+    def health_check(self) -> dict[str, object]:
+        available = False
+        try:
+            resp = self._request(
+                "GET", "/v1/models", timeout=min(self._timeout_seconds, 5.0)
+            )
+            available = resp.status_code == 200
+        except Exception:
+            available = False
+
+        return {
+            "available": available,
+            "provider": self._metadata.provider,
+            "model_id": self._metadata.model_id,
+            "verified": self._metadata.verified,
+            "verification_note": self._metadata.verification_note,
+        }
+
+
+def build_model_gateway(settings: Settings) -> ModelGatewayProtocol:
+    """Construct the configured provider-neutral model gateway from Settings."""
+    verified, note = resolve_model_verification(
+        model_id=settings.LLM_MODEL_ID,
+        configured_verified=settings.LLM_MODEL_VERIFIED,
+    )
+    if settings.LLM_PROVIDER == "openai_compatible":
+        return OpenAICompatibleGateway(
+            base_url=settings.LLM_BASE_URL,
+            model_id=settings.LLM_MODEL_ID,
+            model_revision=settings.LLM_MODEL_REVISION,
+            prompt_version=settings.PROMPT_VERSION,
+            api_key=(
+                settings.LLM_API_KEY.get_secret_value()
+                if settings.LLM_API_KEY
+                else None
+            ),
+            timeout_seconds=settings.LLM_TIMEOUT_SECONDS,
+            verified=verified,
+            verification_note=note,
+        )
+    return OllamaModelGateway(
+        base_url=settings.LLM_BASE_URL,
+        model_id=settings.LLM_MODEL_ID,
+        model_revision=settings.LLM_MODEL_REVISION,
+        prompt_version=settings.PROMPT_VERSION,
+        timeout_seconds=settings.LLM_TIMEOUT_SECONDS,
+        verified=verified,
+        verification_note=note,
+    )

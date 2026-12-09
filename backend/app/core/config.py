@@ -106,6 +106,20 @@ class Settings(BaseSettings):
     CHROMA_PORT: int = Field(default=8000, ge=1, le=65535)
     CHROMA_COLLECTION_PREFIX: str = Field(default="emr_chunks")
 
+    # Local LLM / Model gateway (provider-neutral; MedGemma 2 E4B remains unverified until runtime/license/hardware checks)
+    LLM_PROVIDER: Literal["ollama", "openai_compatible"] = Field(default="ollama")
+    LLM_BASE_URL: str = Field(default="http://127.0.0.1:11434")
+    LLM_API_KEY: Optional[SecretStr] = Field(default=None)
+    LLM_MODEL_ID: str = Field(default="medgemma-2-e4b-unverified")
+    LLM_MODEL_REVISION: str = Field(default="unverified")
+    LLM_MODEL_VERIFIED: bool = Field(default=False)
+    LLM_RUNTIME: str = Field(default="ollama")
+    LLM_TIMEOUT_SECONDS: float = Field(default=30.0, ge=1.0, le=300.0)
+    LLM_MAX_TOKENS: int = Field(default=1024, ge=64, le=8192)
+    LLM_MAX_CONTEXT_CHARS: int = Field(default=8000, ge=500, le=64000)
+    LLM_TEMPERATURE: float = Field(default=0.0, ge=0.0, le=1.0)
+    PROMPT_VERSION: str = Field(default="grounded-emr-v1")
+
     @model_validator(mode="after")
     def validate_chunk_budget(self) -> "Settings":
         if self.CHUNK_OVERLAP_CHARS >= self.CHUNK_MAX_CHARS:

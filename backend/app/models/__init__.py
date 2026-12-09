@@ -17,8 +17,12 @@ from app.models.identity import (
     UserHospitalMembership,
     UserRole,
 )
+from app.models.rag import AiCitation, AiQuery, AiResponse, RetrievalRun
 
 __all__ = [
+    "AiCitation",
+    "AiQuery",
+    "AiResponse",
     "Appointment",
     "Department",
     "Document",
@@ -31,6 +35,7 @@ __all__ = [
     "Patient",
     "Permission",
     "ProcessingJob",
+    "RetrievalRun",
     "Role",
     "StaffProfile",
     "User",
