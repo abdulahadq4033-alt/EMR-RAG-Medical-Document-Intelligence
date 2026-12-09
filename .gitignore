@@ -227,5 +227,6 @@ __marimo__/
 !.env.example
 .agents/mcp_config.json
 backups/
+data/chroma/
 *.dump
 *.sql.bak

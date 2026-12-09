@@ -9,10 +9,12 @@ from app.database.connection import session_scope
 from app.processing.chunking.chunker import StructureAwareChunker
 from app.processing.pdf.extractor import PdfPageExtractor
 from app.rag.embeddings.adapter import build_embedding_adapter
+from app.rag.indexing.chroma_store import build_chroma_index
 from app.services.chunking_service import DocumentChunkingService
 from app.services.object_storage import MinioObjectStorage
+from app.services.vector_index_service import VectorIndexService
 from app.workers.ingestion import DocumentIngestionProcessor
-from app.workers.retry_policy import TransientProcessingError
+from app.workers.retry_policy import TransientProcessingError, classify_processing_error, compute_retry_countdown
 
 
 @shared_task(
@@ -95,4 +97,52 @@ def chunk_and_embed_document_version(
         "embedding_model_id": (
             result.embedding_metadata.model_id if result.embedding_metadata else None
         ),
+    }
+
+
+@shared_task(
+    bind=True,
+    name="app.workers.tasks.index_document_version",
+    max_retries=3,
+)
+def index_document_version(
+    self,
+    hospital_id: str,
+    document_version_id: str,
+) -> dict[str, object]:
+    """Index canonical PostgreSQL chunks for a document version into ChromaDB."""
+    settings = get_settings()
+    embedding_adapter = build_embedding_adapter(settings)
+    vector_index = build_chroma_index(settings)
+
+    try:
+        with session_scope() as db:
+            service = VectorIndexService(
+                db=db,
+                vector_index=vector_index,
+                embedding_adapter=embedding_adapter,
+            )
+            result = service.index_document_version(
+                hospital_id=UUID(hospital_id),
+                document_version_id=UUID(document_version_id),
+                commit=False,
+            )
+    except Exception as exc:
+        classification = classify_processing_error(exc)
+        if classification.is_transient and self.request.retries < self.max_retries:
+            countdown = compute_retry_countdown(self.request.retries + 1)
+            raise self.retry(
+                exc=TransientProcessingError(
+                    classification.error_code,
+                    "Transient vector index failure; retrying.",
+                ),
+                countdown=countdown,
+            )
+        raise
+
+    return {
+        "document_version_id": str(result.document_version_id),
+        "vectors_upserted": result.vectors_upserted,
+        "collection_name": result.collection_name,
+        "processing_status": result.processing_status,
     }

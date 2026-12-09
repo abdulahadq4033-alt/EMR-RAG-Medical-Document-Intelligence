@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -98,6 +98,13 @@ class Settings(BaseSettings):
     EMBEDDING_PREPROCESSING_VERSION: str = Field(default="v1")
     EMBEDDING_BATCH_SIZE: int = Field(default=32, ge=1, le=256)
     EMBEDDING_LOCAL_FILES_ONLY: bool = Field(default=True)
+
+    # ChromaDB vector index (derived and rebuildable)
+    CHROMA_MODE: Literal["persistent", "http", "ephemeral"] = Field(default="persistent")
+    CHROMA_PERSIST_DIR: str = Field(default=str(PROJECT_ROOT / "data" / "chroma"))
+    CHROMA_HOST: str = Field(default="127.0.0.1")
+    CHROMA_PORT: int = Field(default=8000, ge=1, le=65535)
+    CHROMA_COLLECTION_PREFIX: str = Field(default="emr_chunks")
 
     @model_validator(mode="after")
     def validate_chunk_budget(self) -> "Settings":

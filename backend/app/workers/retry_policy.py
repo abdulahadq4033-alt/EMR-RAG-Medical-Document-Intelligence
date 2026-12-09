@@ -12,6 +12,7 @@ from app.processing.ocr.tesseract_ocr import (
 )
 from app.processing.pdf.extractor import PdfExtractionError
 from app.rag.embeddings.adapter import EmbeddingError, EmbeddingUnavailableError
+from app.rag.indexing.chroma_store import VectorIndexError, VectorIndexUnavailableError
 from app.services.object_storage import ObjectNotFoundError, ObjectStorageError
 
 
@@ -72,6 +73,14 @@ def classify_processing_error(exc: Exception) -> FailureClassification:
     if isinstance(exc, EmbeddingError):
         return FailureClassification(
             is_transient=False, error_code="EMBEDDING_FAILED"
+        )
+    if isinstance(exc, VectorIndexUnavailableError):
+        return FailureClassification(
+            is_transient=True, error_code="VECTOR_INDEX_UNAVAILABLE"
+        )
+    if isinstance(exc, VectorIndexError):
+        return FailureClassification(
+            is_transient=False, error_code="VECTOR_INDEX_FAILED"
         )
     if isinstance(exc, (OperationalError, SQLAlchemyError)):
         return FailureClassification(

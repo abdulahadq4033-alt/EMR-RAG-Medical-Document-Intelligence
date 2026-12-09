@@ -51,8 +51,19 @@ services:
       retries: 5
       start_period: 5s
 
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: emr-chroma
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8000}:8000"
+    volumes:
+      - emr_chroma_data:/data
+
 volumes:
   emr_postgres_data:
     name: emr_postgres_data
   emr_minio_data:
     name: emr_minio_data
+  emr_chroma_data:
+    name: emr_chroma_data
