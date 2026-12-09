@@ -11,6 +11,7 @@ from app.processing.ocr.tesseract_ocr import (
     OcrUnavailableError,
 )
 from app.processing.pdf.extractor import PdfExtractionError
+from app.rag.embeddings.adapter import EmbeddingError, EmbeddingUnavailableError
 from app.services.object_storage import ObjectNotFoundError, ObjectStorageError
 
 
@@ -63,6 +64,14 @@ def classify_processing_error(exc: Exception) -> FailureClassification:
     if isinstance(exc, PdfExtractionError):
         return FailureClassification(
             is_transient=False, error_code="PDF_EXTRACTION_FAILED"
+        )
+    if isinstance(exc, EmbeddingUnavailableError):
+        return FailureClassification(
+            is_transient=True, error_code="EMBEDDING_MODEL_UNAVAILABLE"
+        )
+    if isinstance(exc, EmbeddingError):
+        return FailureClassification(
+            is_transient=False, error_code="EMBEDDING_FAILED"
         )
     if isinstance(exc, (OperationalError, SQLAlchemyError)):
         return FailureClassification(

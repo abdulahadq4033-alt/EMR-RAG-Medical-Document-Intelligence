@@ -14,6 +14,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError
 from app.database.connection import get_db
 from app.modules.documents.schemas import (
+    DocumentChunkResponse,
     DocumentListResponse,
     DocumentPageResponse,
     DocumentResponse,
@@ -185,3 +186,18 @@ def get_document_version_page(
         page_number=page_number,
     )
     return DocumentPageResponse.model_validate(page)
+
+
+@router.get(
+    "/document-versions/{version_id}/chunks",
+    response_model=list[DocumentChunkResponse],
+)
+def list_document_version_chunks(
+    version_id: UUID,
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> list[DocumentChunkResponse]:
+    chunks = service.list_version_chunks(
+        hospital_id=principal.hospital_id, version_id=version_id
+    )
+    return [DocumentChunkResponse.model_validate(chunk) for chunk in chunks]

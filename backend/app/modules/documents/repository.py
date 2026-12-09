@@ -3,9 +3,15 @@
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.models.document import Document, DocumentPage, DocumentVersion, ProcessingJob
+from app.models.document import (
+    Document,
+    DocumentChunk,
+    DocumentPage,
+    DocumentVersion,
+    ProcessingJob,
+)
 
 
 class DocumentRepository:
@@ -127,3 +133,20 @@ class DocumentRepository:
                 DocumentPage.page_number == page_number,
             )
         ).scalar_one_or_none()
+
+    def list_version_chunks(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> list[DocumentChunk]:
+        return list(
+            self.db.execute(
+                select(DocumentChunk)
+                .options(selectinload(DocumentChunk.page_links))
+                .where(
+                    DocumentChunk.hospital_id == hospital_id,
+                    DocumentChunk.document_version_id == version_id,
+                )
+                .order_by(DocumentChunk.chunk_index.asc())
+            )
+            .scalars()
+            .all()
+        )

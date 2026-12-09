@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -87,6 +87,25 @@ class Settings(BaseSettings):
     OCR_DPI: int = Field(default=200, ge=72, le=400)
     OCR_LANGUAGE: str = Field(default="eng")
     TESSERACT_CMD: Optional[str] = Field(default=None)
+
+    # Chunking & separate embedding service
+    CHUNKER_VERSION: str = Field(default="v1")
+    CHUNK_MAX_CHARS: int = Field(default=1200, ge=200, le=8000)
+    CHUNK_OVERLAP_CHARS: int = Field(default=150, ge=0, le=1000)
+    EMBEDDING_MODEL_ID: str = Field(default="BAAI/bge-small-en-v1.5")
+    EMBEDDING_MODEL_REVISION: str = Field(default="main")
+    EMBEDDING_DIMENSION: int = Field(default=384, ge=16, le=4096)
+    EMBEDDING_PREPROCESSING_VERSION: str = Field(default="v1")
+    EMBEDDING_BATCH_SIZE: int = Field(default=32, ge=1, le=256)
+    EMBEDDING_LOCAL_FILES_ONLY: bool = Field(default=True)
+
+    @model_validator(mode="after")
+    def validate_chunk_budget(self) -> "Settings":
+        if self.CHUNK_OVERLAP_CHARS >= self.CHUNK_MAX_CHARS:
+            raise ValueError(
+                "CHUNK_OVERLAP_CHARS must be strictly less than CHUNK_MAX_CHARS."
+            )
+        return self
 
     def _build_postgres_url(
         self,

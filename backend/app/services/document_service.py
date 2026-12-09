@@ -10,7 +10,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.guardrails.document.validator import validate_pdf_upload
-from app.models.document import Document, DocumentPage, DocumentVersion, ProcessingJob
+from app.models.document import (
+    Document,
+    DocumentChunk,
+    DocumentPage,
+    DocumentVersion,
+    ProcessingJob,
+)
 from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.schemas import DocumentType, DocumentUploadResponse
 from app.modules.patients.repository import PatientRepository
@@ -260,3 +266,19 @@ class DocumentService:
                 message="Document page was not found.",
             )
         return page
+
+    def list_version_chunks(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> list[DocumentChunk]:
+        version = self.documents.get_version(
+            hospital_id=hospital_id, version_id=version_id
+        )
+        if version is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Document version was not found.",
+            )
+        return self.documents.list_version_chunks(
+            hospital_id=hospital_id, version_id=version_id
+        )

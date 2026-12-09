@@ -101,3 +101,38 @@ class DocumentPageResponse(BaseModel):
     quality_score: Decimal
     quality_warnings: list[str]
     extracted_at: datetime
+
+
+class DocumentChunkPageResponse(BaseModel):
+    """Chunk-to-page span provenance entry."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    document_page_id: UUID
+    page_number: int
+    char_offset_start: int
+    char_offset_end: int
+
+
+class DocumentChunkResponse(BaseModel):
+    """Canonical chunk with page span and embedding/chunker version metadata."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    document_version_id: UUID
+    chunk_index: int
+    text: str
+    text_sha256: str
+    page_start: int
+    page_end: int
+    char_offset_start: int
+    char_offset_end: int
+    section_heading: str | None
+    chunker_version: str
+    embedding_model_id: str | None
+    embedding_model_revision: str | None
+    embedding_dimension: int | None
+    embedding_preprocessing_version: str | None
+    chunk_metadata: dict[str, object]
+    page_links: list[DocumentChunkPageResponse] = []

@@ -20,6 +20,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy import text as sa_text
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -167,6 +168,13 @@ class DocumentVersion(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         primaryjoin="and_(DocumentVersion.hospital_id == DocumentPage.hospital_id, DocumentVersion.id == DocumentPage.document_version_id)",
         passive_deletes="all",
         overlaps="hospital,document",
+    )
+    chunks: Mapped[list["DocumentChunk"]] = relationship(
+        back_populates="document_version",
+        foreign_keys="DocumentChunk.document_version_id",
+        primaryjoin="and_(DocumentVersion.hospital_id == DocumentChunk.hospital_id, DocumentVersion.id == DocumentChunk.document_version_id)",
+        passive_deletes="all",
+        overlaps="hospital,document,pages",
     )
 
 
@@ -325,9 +333,174 @@ class DocumentPage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         server_default=func.now(),
     )
 
-    hospital: Mapped["Hospital"] = relationship(overlaps="document_version,pages")
+    hospital: Mapped["Hospital"] = relationship(overlaps="document_version,pages,chunks")
     document_version: Mapped["DocumentVersion"] = relationship(
         back_populates="pages",
         foreign_keys=[hospital_id, document_version_id],
-        overlaps="hospital",
+        overlaps="hospital,chunks",
+    )
+    chunk_links: Mapped[list["DocumentChunkPage"]] = relationship(
+        back_populates="document_page",
+        foreign_keys="DocumentChunkPage.document_page_id",
+        primaryjoin="and_(DocumentPage.hospital_id == DocumentChunkPage.hospital_id, DocumentPage.id == DocumentChunkPage.document_page_id)",
+        passive_deletes="all",
+        overlaps="hospital,document_version",
+    )
+
+
+class DocumentChunk(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Canonical structure-aware text chunk with versioned embedding metadata."""
+
+    __tablename__ = "document_chunks"
+    __table_args__ = (
+        CheckConstraint("chunk_index >= 0", name="chunk_index_nonnegative"),
+        CheckConstraint("length(trim(text)) > 0", name="text_nonempty"),
+        CheckConstraint("page_start >= 1", name="page_start_positive"),
+        CheckConstraint("page_end >= page_start", name="page_end_gte_start"),
+        CheckConstraint("char_offset_start >= 0", name="char_offset_start_nonnegative"),
+        CheckConstraint(
+            "char_offset_end >= char_offset_start",
+            name="char_offset_end_gte_start",
+        ),
+        CheckConstraint(
+            "embedding_dimension IS NULL OR embedding_dimension > 0",
+            name="embedding_dimension_positive",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "document_version_id"],
+            ["document_versions.hospital_id", "document_versions.id"],
+            ondelete="RESTRICT",
+            name="fk_document_chunks_hospital_version",
+        ),
+        UniqueConstraint(
+            "document_version_id",
+            "chunk_index",
+            name="uq_document_chunks_document_version_id_chunk_index",
+        ),
+        UniqueConstraint(
+            "hospital_id",
+            "id",
+            name="uq_document_chunks_hospital_id_id",
+        ),
+        Index(
+            "ix_document_chunks_hospital_version_index",
+            "hospital_id",
+            "document_version_id",
+            "chunk_index",
+        ),
+    )
+
+    hospital_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("hospitals.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    document_version_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), nullable=False
+    )
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    text_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_offset_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_offset_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    section_heading: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    chunker_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    embedding_model_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    embedding_model_revision: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
+    embedding_dimension: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    embedding_preprocessing_version: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
+    chunk_metadata: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=sa_text("'{}'::jsonb")
+    )
+
+    hospital: Mapped["Hospital"] = relationship(
+        overlaps="document_version,pages,chunks"
+    )
+    document_version: Mapped["DocumentVersion"] = relationship(
+        back_populates="chunks",
+        foreign_keys=[hospital_id, document_version_id],
+        overlaps="hospital,pages",
+    )
+    page_links: Mapped[list["DocumentChunkPage"]] = relationship(
+        back_populates="document_chunk",
+        foreign_keys="DocumentChunkPage.document_chunk_id",
+        primaryjoin="and_(DocumentChunk.hospital_id == DocumentChunkPage.hospital_id, DocumentChunk.id == DocumentChunkPage.document_chunk_id)",
+        passive_deletes="all",
+        overlaps="hospital,document_version,chunk_links",
+    )
+
+
+class DocumentChunkPage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Junction mapping multi-page chunks to exact document_pages provenance."""
+
+    __tablename__ = "document_chunk_pages"
+    __table_args__ = (
+        CheckConstraint("page_number >= 1", name="page_number_positive"),
+        CheckConstraint("char_offset_start >= 0", name="char_offset_start_nonnegative"),
+        CheckConstraint(
+            "char_offset_end >= char_offset_start",
+            name="char_offset_end_gte_start",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "document_chunk_id"],
+            ["document_chunks.hospital_id", "document_chunks.id"],
+            ondelete="RESTRICT",
+            name="fk_document_chunk_pages_hospital_chunk",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "document_page_id"],
+            ["document_pages.hospital_id", "document_pages.id"],
+            ondelete="RESTRICT",
+            name="fk_document_chunk_pages_hospital_page",
+        ),
+        UniqueConstraint(
+            "document_chunk_id",
+            "document_page_id",
+            name="uq_document_chunk_pages_chunk_page",
+        ),
+        Index(
+            "ix_document_chunk_pages_hospital_chunk",
+            "hospital_id",
+            "document_chunk_id",
+        ),
+        Index(
+            "ix_document_chunk_pages_hospital_page",
+            "hospital_id",
+            "document_page_id",
+        ),
+    )
+
+    hospital_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("hospitals.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    document_chunk_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), nullable=False
+    )
+    document_page_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), nullable=False
+    )
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_offset_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_offset_end: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    hospital: Mapped["Hospital"] = relationship(
+        overlaps="document_chunk,document_page,page_links,chunk_links"
+    )
+    document_chunk: Mapped["DocumentChunk"] = relationship(
+        back_populates="page_links",
+        foreign_keys=[hospital_id, document_chunk_id],
+        overlaps="hospital,chunk_links",
+    )
+    document_page: Mapped["DocumentPage"] = relationship(
+        back_populates="chunk_links",
+        foreign_keys=[hospital_id, document_page_id],
+        overlaps="hospital,page_links,document_chunk",
     )
