@@ -3,9 +3,9 @@
 > Update this file only after the implementation has been reviewed and verified. Documentation completion is not implementation completion.
 
 ## Current status
-- Overall implementation: In progress (Tasks 01–10 implemented; Tasks 11–15 remaining)
-- Current phase: Phase 8 — ChromaDB indexing and rebuild (Task 10 complete; awaiting live Docker integration run)
-- Next task: Task 11 — Authorized RAG retrieval
+- Overall implementation: In progress (Tasks 01–11 implemented; Tasks 12–15 remaining)
+- Current phase: Phase 9 — Authorized retrieval (Task 11 complete; awaiting live Docker integration run)
+- Next task: Task 12 — Model gateway and grounded generation
 
 ## Phase checklist
 - [x] Phase 0 — Requirements and architecture review (Task 01)
@@ -17,14 +17,14 @@
 - [x] Phase 6 — Extraction and OCR (Task 08)
 - [x] Phase 7 — Chunking and embeddings (Task 09)
 - [x] Phase 8 — ChromaDB indexing and rebuild (Task 10)
-- [ ] Phase 9 — Authorized retrieval (Task 11)
+- [x] Phase 9 — Authorized retrieval (Task 11)
 - [ ] Phase 10 — Generation and guardrails (Tasks 12–13)
 - [ ] Phase 11 — Frontend vertical slice (Task 14)
 - [ ] Phase 12 — Hardening and observability (Task 15)
 
 ## Verified tests
-- Unit tests (`backend/tests/unit`): 38 passed (`test_config_and_logging.py`, `test_tenant_models.py`, `test_seed_data.py`, `test_clinical_models_and_security.py`, `test_document_validation_and_models.py`, `test_extraction_and_ocr.py`, `test_chunking_and_embeddings.py`, `test_chroma_indexing_and_rebuild.py`).
-- API tests (`backend/tests/api`): 10 passed (`test_health.py`, `test_document_pages_api.py`, `test_document_chunks_api.py`).
+- Unit tests (`backend/tests/unit`): 41 passed (`test_config_and_logging.py`, `test_tenant_models.py`, `test_seed_data.py`, `test_clinical_models_and_security.py`, `test_document_validation_and_models.py`, `test_extraction_and_ocr.py`, `test_chunking_and_embeddings.py`, `test_chroma_indexing_and_rebuild.py`, `test_authorized_retrieval.py`).
+- API tests (`backend/tests/api`): 12 passed (`test_health.py`, `test_document_pages_api.py`, `test_document_chunks_api.py`, `test_retrieval_api.py`).
 - Integration tests (`backend/tests/integration`): Not run in the current session because Docker Desktop (PostgreSQL/MinIO/Redis) was not running; run `alembic upgrade head` and `pytest backend/tests/integration -v` once containers are started.
 - Local Tesseract binary check: `check_tesseract_availability()` returned `available=False` (Tesseract executable not installed on local PATH/`TESSERACT_CMD`).
 
@@ -40,4 +40,4 @@
 - Local Tesseract OCR installation path (`TESSERACT_CMD`) for scanned-page OCR testing against real binaries.
 
 ## Next implementation task
-Run Task 11 (Authorized RAG retrieval) from `docs/13_ANTIGRAVITY_TASK_PROMPTS.md`.
+Run Task 12 (Model gateway and grounded generation) from `docs/13_ANTIGRAVITY_TASK_PROMPTS.md`.
