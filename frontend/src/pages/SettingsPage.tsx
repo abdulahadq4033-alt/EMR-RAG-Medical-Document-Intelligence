@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
+import { describeAiModelStatus, isAiModelReady } from "@/lib/utils";
 import { API_BASE_URL } from "@/services/api-client";
 import { fetchAiHealth } from "@/services/queries";
 import type { AiHealthStatus } from "@/types/api";
@@ -167,8 +168,8 @@ export function SettingsPage() {
             <div className="flex items-center justify-between border-b border-sakura-border pb-2">
               <span className="text-sakura-muted">MedGemma Gateway</span>
               <StatusBadge
-                status={aiHealth?.available ? "ready" : "draft"}
-                label={aiHealth?.available ? "Available" : "Unavailable"}
+                status={isAiModelReady(aiHealth) ? "ready" : "draft"}
+                label={describeAiModelStatus(aiHealth)}
               />
             </div>
             <div className="flex items-center justify-between border-b border-sakura-border pb-2">

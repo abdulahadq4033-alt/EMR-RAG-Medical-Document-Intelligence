@@ -365,3 +365,22 @@ def test_ingest_document_version_chains_chunking_and_indexing(monkeypatch) -> No
     assert len(applied[0]) == 2
     assert applied[0][0].task == "app.workers.tasks.chunk_and_embed_document_version"
     assert applied[0][1].task == "app.workers.tasks.index_document_version"
+
+
+def test_default_enqueue_ingestion_uses_configured_celery_app(monkeypatch) -> None:
+    from app.services import document_service
+    from app.workers import celery_app as celery_module
+
+    sent: list[tuple[str, tuple[str, ...], bool]] = []
+
+    def _fake_send_task(name: str, args=(), retry: bool = True, **_kwargs):
+        sent.append((name, tuple(args), retry))
+
+    monkeypatch.setattr(celery_module.celery_app, "send_task", _fake_send_task)
+
+    hid = uuid4()
+    jid = uuid4()
+    document_service._default_enqueue_ingestion(hid, jid)
+    assert sent == [
+        ("app.workers.tasks.ingest_document_version", (str(hid), str(jid)), False)
+    ]

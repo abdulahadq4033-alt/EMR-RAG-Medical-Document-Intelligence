@@ -15,7 +15,12 @@ import { SakuraLogo } from "@/components/brand/SakuraLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { cn, extractDoctorGreetingName } from "@/lib/utils";
+import {
+  cn,
+  describeAiModelStatus,
+  extractDoctorGreetingName,
+  isAiModelReady,
+} from "@/lib/utils";
 import { fetchAiHealth } from "@/services/queries";
 import type { AiHealthStatus } from "@/types/api";
 
@@ -170,19 +175,17 @@ export function ClinicalShell() {
 
             <div className="flex items-center gap-2.5">
               <Badge
-                variant={aiHealth?.available ? "success" : "warning"}
+                variant={isAiModelReady(aiHealth) ? "success" : "warning"}
                 className="hidden sm:inline-flex"
               >
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    aiHealth?.available ? "bg-status-success" : "bg-status-warning"
+                    isAiModelReady(aiHealth) ? "bg-status-success" : "bg-status-warning"
                   )}
                 />
                 {aiHealth
-                  ? aiHealth.available
-                    ? `Model Ready · ${aiHealth.model_id}`
-                    : `Model Offline · ${aiHealth.model_id}`
+                  ? `${describeAiModelStatus(aiHealth)} · ${aiHealth.model_id}`
                   : "Model Status Unknown"}
               </Badge>
 

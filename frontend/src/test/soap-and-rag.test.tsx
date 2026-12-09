@@ -243,4 +243,27 @@ describe("SOAP Documentation and MedGemma RAG Assistant", () => {
     expect(screen.getByText(/Verified Quote/i)).toBeInTheDocument();
     expect(screen.getByText(/Hemoglobin: 13.4 g\/dL/i)).toBeInTheDocument();
   });
+
+  it("shows Model Missing warning when gateway is reachable but model_present is false", async () => {
+    fetchAiHealthMock.mockResolvedValue({
+      available: true,
+      model_present: false,
+      provider: "ollama",
+      model_id: "medgemma-2-e4b-unverified",
+      verified: false,
+      verification_note: "MedGemma model is not pulled locally.",
+    });
+    listAiQueriesMock.mockResolvedValue([]);
+
+    render(
+      <MemoryRouter initialEntries={["/assistant?patientId=pat-1"]}>
+        <AssistantPage />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText(/Configured model "medgemma-2-e4b-unverified" is not pulled in ollama/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Model Missing")).toBeInTheDocument();
+  });
 });

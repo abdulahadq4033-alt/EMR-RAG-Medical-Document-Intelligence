@@ -30,9 +30,10 @@ logger = logging.getLogger(__name__)
 
 
 def _default_enqueue_ingestion(hospital_id: UUID, job_id: UUID) -> None:
-    from app.workers.tasks import ingest_document_version
+    from app.workers.celery_app import celery_app
 
-    ingest_document_version.apply_async(
+    celery_app.send_task(
+        "app.workers.tasks.ingest_document_version",
         args=(str(hospital_id), str(job_id)),
         retry=False,
     )

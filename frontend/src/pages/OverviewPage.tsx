@@ -22,9 +22,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import {
+  describeAiModelStatus,
   extractDoctorGreetingName,
   formatDateTime,
   formatShortDate,
+  isAiModelReady,
 } from "@/lib/utils";
 import {
   listHospitalDocuments,
@@ -217,8 +219,8 @@ export function OverviewPage() {
             </div>
             <div className="mt-2 flex items-center gap-2">
               <StatusBadge
-                status={aiHealth?.available ? "ready" : "draft"}
-                label={aiHealth?.available ? "Ready" : "Offline"}
+                status={isAiModelReady(aiHealth) ? "ready" : "draft"}
+                label={describeAiModelStatus(aiHealth)}
               />
               <span className="truncate font-mono text-xs text-sakura-text">
                 {aiHealth?.model_id ?? "Unavailable"}

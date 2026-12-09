@@ -57,3 +57,18 @@ export function extractDoctorGreetingName(email: string): string {
     .join(" ");
   return cleaned || "Clinician";
 }
+
+export function isAiModelReady(
+  health: { available: boolean; model_present?: boolean } | null | undefined
+): boolean {
+  return Boolean(health?.available && health.model_present !== false);
+}
+
+export function describeAiModelStatus(
+  health: { available: boolean; model_present?: boolean } | null | undefined
+): string {
+  if (!health) return "Unknown";
+  if (!health.available) return "Offline";
+  if (health.model_present === false) return "Model Missing";
+  return "Available";
+}

@@ -17,8 +17,8 @@ alembic>=1.14,<2.0
 minio>=7.2,<8.0
 
 # Background workers & broker
-celery>=5.4,<6.0
-redis>=5.0,<6.0
+celery[redis]>=5.4,<6.0
+redis>=6.4,<9.0
 
 # Vector database
 chromadb>=1.1,<2.0

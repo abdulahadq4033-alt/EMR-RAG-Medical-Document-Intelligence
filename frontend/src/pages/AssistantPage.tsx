@@ -33,7 +33,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn, formatDateTime } from "@/lib/utils";
+import {
+  cn,
+  describeAiModelStatus,
+  formatDateTime,
+  isAiModelReady,
+} from "@/lib/utils";
 import { listPatients } from "@/services/patients";
 import {
   fetchAiHealth,
@@ -201,15 +206,15 @@ export function AssistantPage() {
               <span
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  aiHealth.available ? "bg-status-success" : "bg-status-warning"
+                  isAiModelReady(aiHealth) ? "bg-status-success" : "bg-status-warning"
                 )}
               />
               <span className="font-medium text-sakura-text">
                 {aiHealth.provider} / {aiHealth.model_id}
               </span>
               <StatusBadge
-                status={aiHealth.available ? "ready" : "draft"}
-                label={aiHealth.available ? "Available" : "Offline"}
+                status={isAiModelReady(aiHealth) ? "ready" : "draft"}
+                label={describeAiModelStatus(aiHealth)}
               />
             </div>
           ) : (
@@ -229,7 +234,7 @@ export function AssistantPage() {
 
       <ErrorBanner error={healthError} title="Model health check failed" />
 
-      {aiHealth && !aiHealth.available && (
+      {aiHealth && !isAiModelReady(aiHealth) && (
         <div
           role="status"
           className="flex items-start gap-2.5 rounded-card border border-status-warning/30 bg-status-warning-bg px-4 py-3 text-xs text-status-warning"
@@ -237,11 +242,13 @@ export function AssistantPage() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <div className="font-semibold">
-              Local MedGemma inference gateway is currently unavailable.
+              {aiHealth.available && aiHealth.model_present === false
+                ? `Configured model "${aiHealth.model_id}" is not pulled in ${aiHealth.provider}.`
+                : "Local MedGemma inference gateway is currently unavailable."}
             </div>
             <div className="mt-0.5 opacity-90">
               {aiHealth.verification_note ||
-                "Start Ollama with your configured MedGemma model to run live grounded queries. You can still inspect previously persisted queries and citations."}
+                "Ensure Ollama is running and the configured MedGemma model is pulled to run live grounded queries. You can still inspect previously persisted queries and citations."}
             </div>
           </div>
         </div>
