@@ -71,7 +71,11 @@ def test_ollama_and_openai_compatible_gateways_with_mock_transport() -> None:
     def _ollama_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/tags":
             return httpx.Response(200, json={"models": [{"name": "qwen2.5:7b"}]})
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={"capabilities": ["completion", "thinking"]})
         if request.url.path == "/api/chat":
+            body = json.loads(request.content.decode("utf-8"))
+            assert body.get("think") is False
             return httpx.Response(200, json={"message": {"content": valid_json}})
         return httpx.Response(404)
 
@@ -89,7 +93,13 @@ def test_ollama_and_openai_compatible_gateways_with_mock_transport() -> None:
     assert health["model_present"] is True
     assert "11434" not in json.dumps(health)
 
-    res = ollama.generate(GenerationRequest(system_prompt="sys", user_prompt="usr"))
+    res = ollama.generate(
+        GenerationRequest(
+            system_prompt="sys",
+            user_prompt="usr",
+            response_schema={"type": "object"},
+        )
+    )
     assert res.structured_payload is not None
     assert res.structured_payload["evidence_status"] == "answered"
 

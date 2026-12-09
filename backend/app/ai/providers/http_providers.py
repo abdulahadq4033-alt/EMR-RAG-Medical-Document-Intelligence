@@ -51,6 +51,7 @@ class OllamaModelGateway:
         self._base_url = base_url.rstrip("/")
         self._timeout_seconds = timeout_seconds
         self._client = client
+        self._supports_thinking: bool | None = None
         self._metadata = ModelRuntimeMetadata(
             provider="ollama",
             model_id=model_id,
@@ -75,6 +76,25 @@ class OllamaModelGateway:
                 method, f"{self._base_url}{path}", json=json_body
             )
 
+    def _model_supports_thinking(self) -> bool:
+        if self._supports_thinking is not None:
+            return self._supports_thinking
+        try:
+            resp = self._request(
+                "POST",
+                "/api/show",
+                timeout=min(self._timeout_seconds, 5.0),
+                json_body={"model": self._metadata.model_id},
+            )
+            if resp.status_code == 200:
+                caps = resp.json().get("capabilities") or []
+                self._supports_thinking = "thinking" in {str(c).lower() for c in caps}
+            else:
+                self._supports_thinking = False
+        except Exception:
+            self._supports_thinking = False
+        return self._supports_thinking
+
     def generate(self, request: GenerationRequest) -> GenerationResponse:
         timeout = request.timeout_seconds or self._timeout_seconds
         payload: dict[str, object] = {
@@ -90,6 +110,9 @@ class OllamaModelGateway:
                 "num_predict": request.max_tokens,
             },
         }
+        if request.response_schema is not None and self._model_supports_thinking():
+            # Prevent thinking-capable models (e.g. MedGemma 2) from exhausting num_predict on reasoning tokens
+            payload["think"] = False
         started = time.perf_counter()
         try:
             resp = self._request("POST", "/api/chat", timeout=timeout, json_body=payload)
