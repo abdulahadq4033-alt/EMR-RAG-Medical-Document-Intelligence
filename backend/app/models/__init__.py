@@ -1,6 +1,12 @@
 """ORM model registry exported for application code and Alembic metadata discovery."""
 
-from app.models.clinical import Appointment, Encounter, Patient, StaffProfile
+from app.models.clinical import (
+    Appointment,
+    ClinicalNote,
+    Encounter,
+    Patient,
+    StaffProfile,
+)
 from app.models.document import (
     Document,
     DocumentChunk,
@@ -24,6 +30,7 @@ __all__ = [
     "AiQuery",
     "AiResponse",
     "Appointment",
+    "ClinicalNote",
     "Department",
     "Document",
     "DocumentChunk",

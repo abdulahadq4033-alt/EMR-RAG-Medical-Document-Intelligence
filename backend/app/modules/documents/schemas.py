@@ -84,6 +84,15 @@ class ProcessingJobResponse(BaseModel):
     completed_at: datetime | None
 
 
+class ProcessingJobListResponse(BaseModel):
+    """Paginated list of tenant-scoped document processing jobs."""
+
+    items: list[ProcessingJobResponse]
+    total: int
+    limit: int
+    offset: int
+
+
 class DocumentPageResponse(BaseModel):
     """Extracted document page text, provenance, and quality indicators."""
 

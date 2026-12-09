@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sakura-bg: #fffbfa;
+  --sakura-bg-secondary: #fff0f3;
+  --sakura-accent: #e89aaf;
+  --sakura-accent-dark: #b95f7d;
+  --sakura-text: #30282d;
+  --sakura-text-muted: #887d83;
+  --sakura-border: #f0e2e6;
+  --sakura-surface: #ffffff;
+
+  --status-success: #216e4e;
+  --status-success-bg: #eef7f2;
+  --status-warning: #975a16;
+  --status-warning-bg: #fdf6eb;
+  --status-error: #ae2e44;
+  --status-error-bg: #fdf0f2;
+  --status-info: #2d5f8b;
+  --status-info-bg: #eef5fb;
+}
+
+@layer base {
+  * {
+    border-color: var(--sakura-border);
+  }
+
+  body {
+    background-color: var(--sakura-bg);
+    color: var(--sakura-text);
+    font-family: "Inter", "Noto Sans", system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: "Noto Serif JP", Georgia, serif;
+  }
+}
+
+/* Subtle Japanese paper hairline rule */
+.washi-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sakura-border) 15%,
+    var(--sakura-border) 85%,
+    transparent 100%
+  );
+}

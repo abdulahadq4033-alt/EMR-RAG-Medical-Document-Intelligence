@@ -361,3 +361,30 @@ class GroundedGenerationService:
             )
         latest_resp = sorted(query.responses, key=lambda r: r.created_at)[-1]
         return query, latest_resp
+
+    def list_queries(
+        self,
+        *,
+        hospital_id: UUID,
+        patient_id: UUID | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[tuple[AiQuery, AiResponse | None]]:
+        """List recent tenant-scoped AI queries and their latest responses."""
+        self._set_tenant_context(hospital_id)
+        stmt = (
+            select(AiQuery)
+            .options(selectinload(AiQuery.responses).selectinload(AiResponse.citations))
+            .where(AiQuery.hospital_id == hospital_id)
+            .order_by(AiQuery.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        if patient_id is not None:
+            stmt = stmt.where(AiQuery.patient_id == patient_id)
+        queries = list(self.db.execute(stmt).scalars().all())
+        results: list[tuple[AiQuery, AiResponse | None]] = []
+        for q in queries:
+            latest = sorted(q.responses, key=lambda r: r.created_at)[-1] if q.responses else None
+            results.append((q, latest))
+        return results

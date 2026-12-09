@@ -16,7 +16,8 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy import text as sa_text
+from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -321,3 +322,102 @@ class Encounter(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         foreign_keys=[hospital_id, provider_staff_id],
         overlaps="hospital,patient,encounters,appointment",
     )
+    clinical_notes: Mapped[list["ClinicalNote"]] = relationship(
+        back_populates="encounter",
+        foreign_keys="ClinicalNote.encounter_id",
+        primaryjoin="and_(Encounter.hospital_id == ClinicalNote.hospital_id, Encounter.id == ClinicalNote.encounter_id)",
+        passive_deletes="all",
+        overlaps="hospital,patient,appointment,provider_staff",
+    )
+
+
+class ClinicalNote(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Structured SOAP clinical note authored by a clinician for an encounter."""
+
+    __tablename__ = "clinical_notes"
+    __table_args__ = (
+        CheckConstraint(
+            "note_type IN ('soap', 'progress', 'discharge', 'other')",
+            name="note_type_valid",
+        ),
+        CheckConstraint(
+            "status IN ('draft', 'final', 'amended')",
+            name="status_valid",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "patient_id"],
+            ["patients.hospital_id", "patients.id"],
+            ondelete="RESTRICT",
+            name="fk_clinical_notes_hospital_patient",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "encounter_id"],
+            ["encounters.hospital_id", "encounters.id"],
+            ondelete="RESTRICT",
+            name="fk_clinical_notes_hospital_encounter",
+        ),
+        UniqueConstraint("hospital_id", "id", name="uq_clinical_notes_hospital_id_id"),
+        Index(
+            "ix_clinical_notes_hospital_patient_created",
+            "hospital_id",
+            "patient_id",
+            "created_at",
+        ),
+    )
+
+    hospital_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("hospitals.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    patient_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
+    encounter_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
+    author_user_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    note_type: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="soap",
+        server_default=sa_text("'soap'"),
+    )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="draft",
+        server_default=sa_text("'draft'"),
+    )
+    subjective: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=sa_text("''")
+    )
+    objective: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=sa_text("''")
+    )
+    vitals_json: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=sa_text("'{}'::jsonb")
+    )
+    assessment: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=sa_text("''")
+    )
+    plan: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=sa_text("''")
+    )
+    finalized_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    hospital: Mapped["Hospital"] = relationship(
+        overlaps="encounter,patient,clinical_notes"
+    )
+    patient: Mapped["Patient"] = relationship(
+        foreign_keys=[hospital_id, patient_id],
+        overlaps="hospital,encounter,clinical_notes",
+    )
+    encounter: Mapped["Encounter"] = relationship(
+        back_populates="clinical_notes",
+        foreign_keys=[hospital_id, encounter_id],
+        overlaps="hospital,patient",
+    )
+    author: Mapped["User"] = relationship(foreign_keys=[author_user_id])

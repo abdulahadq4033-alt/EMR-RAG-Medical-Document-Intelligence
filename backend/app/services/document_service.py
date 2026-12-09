@@ -282,3 +282,39 @@ class DocumentService:
         return self.documents.list_version_chunks(
             hospital_id=hospital_id, version_id=version_id
         )
+
+    def list_hospital_documents(
+        self, *, hospital_id: UUID, limit: int = 20, offset: int = 0
+    ) -> tuple[list[Document], int]:
+        return self.documents.list_for_hospital(
+            hospital_id=hospital_id, limit=limit, offset=offset
+        )
+
+    def list_processing_jobs(
+        self, *, hospital_id: UUID, limit: int = 20, offset: int = 0
+    ) -> tuple[list[ProcessingJob], int]:
+        return self.documents.list_processing_jobs(
+            hospital_id=hospital_id, limit=limit, offset=offset
+        )
+
+    def get_version_pdf_bytes(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> tuple[bytes, str]:
+        version = self.documents.get_version(
+            hospital_id=hospital_id, version_id=version_id
+        )
+        if version is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Document version was not found.",
+            )
+        try:
+            content = self.storage.get_object(object_key=version.object_key)
+        except ObjectStorageError as exc:
+            raise AppError(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                code="DEPENDENCY_UNAVAILABLE",
+                message="Document object storage is currently unavailable.",
+            ) from exc
+        return content, version.mime_type

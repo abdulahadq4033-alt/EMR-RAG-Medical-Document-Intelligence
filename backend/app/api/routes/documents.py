@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import (
@@ -21,6 +21,7 @@ from app.modules.documents.schemas import (
     DocumentType,
     DocumentUploadResponse,
     DocumentVersionResponse,
+    ProcessingJobListResponse,
     ProcessingJobResponse,
 )
 from app.services.document_service import DocumentService
@@ -201,3 +202,60 @@ def list_document_version_chunks(
         hospital_id=principal.hospital_id, version_id=version_id
     )
     return [DocumentChunkResponse.model_validate(chunk) for chunk in chunks]
+
+
+@router.get("/documents", response_model=DocumentListResponse)
+def list_hospital_documents(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> DocumentListResponse:
+    items, total = service.list_hospital_documents(
+        hospital_id=principal.hospital_id, limit=limit, offset=offset
+    )
+    return DocumentListResponse(
+        items=[DocumentResponse.model_validate(item) for item in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/processing-jobs", response_model=ProcessingJobListResponse)
+def list_hospital_processing_jobs(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> ProcessingJobListResponse:
+    items, total = service.list_processing_jobs(
+        hospital_id=principal.hospital_id, limit=limit, offset=offset
+    )
+    return ProcessingJobListResponse(
+        items=[ProcessingJobResponse.model_validate(item) for item in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/document-versions/{version_id}/content")
+def stream_document_version_content(
+    version_id: UUID,
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> Response:
+    """Stream authorized PDF bytes inline for browser preview without exposing object_key."""
+    content, mime_type = service.get_version_pdf_bytes(
+        hospital_id=principal.hospital_id, version_id=version_id
+    )
+    return Response(
+        content=content,
+        media_type=mime_type or "application/pdf",
+        headers={
+            "Content-Disposition": "inline",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )

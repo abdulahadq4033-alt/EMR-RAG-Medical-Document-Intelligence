@@ -150,3 +150,49 @@ class DocumentRepository:
             .scalars()
             .all()
         )
+
+    def list_for_hospital(
+        self,
+        *,
+        hospital_id: UUID,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[Document], int]:
+        base = select(Document).where(Document.hospital_id == hospital_id)
+        total = self.db.execute(
+            select(func.count()).select_from(base.subquery())
+        ).scalar_one()
+        items = list(
+            self.db.execute(
+                base.order_by(Document.created_at.desc(), Document.id)
+                .limit(limit)
+                .offset(offset)
+            )
+            .scalars()
+            .all()
+        )
+        return items, total
+
+    def list_processing_jobs(
+        self,
+        *,
+        hospital_id: UUID,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[ProcessingJob], int]:
+        base = select(ProcessingJob).where(
+            ProcessingJob.hospital_id == hospital_id
+        )
+        total = self.db.execute(
+            select(func.count()).select_from(base.subquery())
+        ).scalar_one()
+        items = list(
+            self.db.execute(
+                base.order_by(ProcessingJob.created_at.desc(), ProcessingJob.id)
+                .limit(limit)
+                .offset(offset)
+            )
+            .scalars()
+            .all()
+        )
+        return items, total

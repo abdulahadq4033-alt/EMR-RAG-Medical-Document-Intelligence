@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import api_router
@@ -43,6 +44,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     application.dependency_overrides[get_settings] = lambda: cfg
+
+    if cfg.CORS_ORIGINS:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=cfg.CORS_ORIGINS,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        )
 
     @application.middleware("http")
     async def correlation_id_middleware(request: Request, call_next):

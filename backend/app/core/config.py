@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     APP_ENV: str = Field(default="development")
     API_V1_PREFIX: str = Field(default="/api/v1")
     LOG_LEVEL: str = Field(default="INFO")
+    CORS_ORIGINS: list[str] = Field(
+        default_factory=lambda: ["http://127.0.0.1:5173", "http://localhost:5173"]
+    )
     JWT_SECRET_KEY: Optional[SecretStr] = Field(default=None)
     JWT_EXPIRE_MINUTES: int = Field(default=60, ge=1, le=1440)
 

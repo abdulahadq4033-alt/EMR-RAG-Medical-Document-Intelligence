@@ -8,7 +8,53 @@ import hmac
 import json
 from uuid import UUID
 
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerifyMismatchError
+
 from app.core.config import Settings
+
+_argon2_hasher = PasswordHasher()
+
+
+def hash_password(plain_password: str) -> str:
+    """Hash a plaintext password using Argon2id."""
+    return _argon2_hasher.hash(plain_password)
+
+
+def verify_password(plain_password: str, stored_hash: str) -> bool:
+    """Verify a plaintext password against Argon2id or seed scrypt hashes."""
+    if not plain_password or not stored_hash or stored_hash.startswith("!"):
+        return False
+
+    if stored_hash.startswith("$argon2"):
+        try:
+            return bool(_argon2_hasher.verify(stored_hash, plain_password))
+        except (VerifyMismatchError, InvalidHashError):
+            return False
+
+    if stored_hash.startswith("scrypt$"):
+        parts = stored_hash.split("$")
+        if len(parts) != 6:
+            return False
+        try:
+            n_val = int(parts[1])
+            r_val = int(parts[2])
+            p_val = int(parts[3])
+            salt = bytes.fromhex(parts[4])
+            expected = bytes.fromhex(parts[5])
+        except ValueError:
+            return False
+        derived = hashlib.scrypt(
+            plain_password.encode("utf-8"),
+            salt=salt,
+            n=n_val,
+            r=r_val,
+            p=p_val,
+            dklen=len(expected),
+        )
+        return hmac.compare_digest(derived, expected)
+
+    return False
 
 
 class TokenValidationError(ValueError):

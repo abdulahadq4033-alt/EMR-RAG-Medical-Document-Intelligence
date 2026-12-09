@@ -1,5 +1,6 @@
 """Tenant-scoped business logic for patients, appointments, and encounters."""
 
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import status
@@ -7,11 +8,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError
-from app.models.clinical import Appointment, Encounter, Patient
+from app.models.clinical import Appointment, ClinicalNote, Encounter, Patient
 from app.modules.appointments.repository import AppointmentRepository
 from app.modules.appointments.schemas import AppointmentCreate
 from app.modules.encounters.repository import EncounterRepository
-from app.modules.encounters.schemas import EncounterCreate
+from app.modules.encounters.schemas import (
+    ClinicalNoteCreate,
+    ClinicalNoteUpdate,
+    EncounterCreate,
+)
 from app.modules.patients.repository import PatientRepository
 from app.modules.patients.schemas import (
     PatientCreate,
@@ -259,3 +264,139 @@ class ClinicalRecordService:
         ]
         items.sort(key=lambda item: item.occurred_at, reverse=True)
         return PatientTimelineResponse(patient_id=patient_id, items=items)
+
+    def list_all_encounters(
+        self,
+        *,
+        hospital_id: UUID,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[Encounter], int]:
+        return self.encounters.list_for_hospital(
+            hospital_id=hospital_id, limit=limit, offset=offset
+        )
+
+    def list_clinical_notes(
+        self,
+        *,
+        hospital_id: UUID,
+        patient_id: UUID | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[ClinicalNote], int]:
+        if patient_id is not None:
+            self._require_patient(hospital_id=hospital_id, patient_id=patient_id)
+            return self.encounters.list_notes_for_patient(
+                hospital_id=hospital_id,
+                patient_id=patient_id,
+                limit=limit,
+                offset=offset,
+            )
+        return self.encounters.list_notes_for_hospital(
+            hospital_id=hospital_id, limit=limit, offset=offset
+        )
+
+    def create_clinical_note(
+        self,
+        *,
+        hospital_id: UUID,
+        patient_id: UUID,
+        author_user_id: UUID,
+        payload: ClinicalNoteCreate,
+    ) -> ClinicalNote:
+        self._require_patient(hospital_id=hospital_id, patient_id=patient_id)
+        now = datetime.now(timezone.utc)
+
+        encounter_id = payload.encounter_id
+        if encounter_id is not None:
+            enc = self.encounters.get_by_id(
+                hospital_id=hospital_id, encounter_id=encounter_id
+            )
+            if enc is None or enc.patient_id != patient_id:
+                raise AppError(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    code="RESOURCE_NOT_FOUND",
+                    message="Encounter was not found for this patient.",
+                )
+        else:
+            enc = Encounter(
+                hospital_id=hospital_id,
+                patient_id=patient_id,
+                encounter_type=payload.encounter_type,
+                started_at=payload.started_at or now,
+                chief_complaint=payload.subjective[:300] if payload.subjective else None,
+                status="finished" if payload.status == "final" else "in_progress",
+            )
+            created_enc = self.encounters.add(enc)
+            encounter_id = created_enc.id
+
+        note = ClinicalNote(
+            hospital_id=hospital_id,
+            patient_id=patient_id,
+            encounter_id=encounter_id,
+            author_user_id=author_user_id,
+            note_type=payload.note_type,
+            status=payload.status,
+            subjective=payload.subjective,
+            objective=payload.objective,
+            vitals_json=payload.vitals.model_dump(exclude_none=True),
+            assessment=payload.assessment,
+            plan=payload.plan,
+            finalized_at=now if payload.status == "final" else None,
+        )
+        created = self.encounters.add_note(note)
+        self.db.commit()
+        return created
+
+    def update_clinical_note(
+        self,
+        *,
+        hospital_id: UUID,
+        note_id: UUID,
+        payload: ClinicalNoteUpdate,
+    ) -> ClinicalNote:
+        note = self.encounters.get_note_by_id(
+            hospital_id=hospital_id, note_id=note_id
+        )
+        if note is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Clinical note was not found.",
+            )
+        if note.status == "final":
+            raise AppError(
+                status_code=status.HTTP_409_CONFLICT,
+                code="STATE_CONFLICT",
+                message="Finalized clinical notes cannot be overwritten.",
+            )
+
+        if payload.subjective is not None:
+            note.subjective = payload.subjective
+        if payload.objective is not None:
+            note.objective = payload.objective
+        if payload.vitals is not None:
+            note.vitals_json = payload.vitals.model_dump(exclude_none=True)
+        if payload.assessment is not None:
+            note.assessment = payload.assessment
+        if payload.plan is not None:
+            note.plan = payload.plan
+
+        if payload.status == "final":
+            if not (
+                note.subjective.strip()
+                and note.assessment.strip()
+                and note.plan.strip()
+            ):
+                raise AppError(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    code="VALIDATION_ERROR",
+                    message="Finalizing a SOAP note requires subjective, assessment, and plan sections.",
+                )
+            note.status = "final"
+            note.finalized_at = datetime.now(timezone.utc)
+
+        self.db.flush()
+        self.db.refresh(note)
+        self.db.commit()
+        return note

@@ -1,8 +1,9 @@
 """Authorized patient-scoped RAG generation and model health endpoints."""
 
+from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -214,3 +215,46 @@ def get_patient_query_result(
         ),
         guardrail_flags=list((resp.response_json or {}).get("guardrail_flags") or []),
     )
+
+
+class AiQueryHistoryItem(BaseModel):
+    """Summary entry for persisted patient-scoped RAG query history."""
+
+    query_id: UUID
+    patient_id: UUID
+    task_type: str
+    question_text: str
+    created_at: datetime
+    status: str | None = None
+    evidence_status: str | None = None
+    answer: str | None = None
+
+
+@router.get("/ai-queries", response_model=list[AiQueryHistoryItem])
+def list_ai_queries(
+    patient_id: UUID | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: GroundedGenerationService = Depends(get_generation_service),
+) -> list[AiQueryHistoryItem]:
+    """List recent authorized RAG queries within the hospital."""
+    rows = service.list_queries(
+        hospital_id=principal.hospital_id,
+        patient_id=patient_id,
+        limit=limit,
+        offset=offset,
+    )
+    return [
+        AiQueryHistoryItem(
+            query_id=q.id,
+            patient_id=q.patient_id,
+            task_type=q.task_type,
+            question_text=q.question_text,
+            created_at=q.created_at,
+            status=resp.status if resp else None,
+            evidence_status=resp.evidence_status if resp else None,
+            answer=resp.answer_text if resp else None,
+        )
+        for q, resp in rows
+    ]

@@ -230,3 +230,10 @@ backups/
 data/chroma/
 *.dump
 *.sql.bak
+
+# Frontend dependencies and build outputs
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+!frontend/src/lib/
