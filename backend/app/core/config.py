@@ -95,6 +95,7 @@ class Settings(BaseSettings):
     CHUNKER_VERSION: str = Field(default="v1")
     CHUNK_MAX_CHARS: int = Field(default=1200, ge=200, le=8000)
     CHUNK_OVERLAP_CHARS: int = Field(default=150, ge=0, le=1000)
+    CHUNK_PRESERVE_PAGE_BOUNDARIES: bool = Field(default=True)
     EMBEDDING_MODEL_ID: str = Field(default="BAAI/bge-small-en-v1.5")
     EMBEDDING_MODEL_REVISION: str = Field(default="main")
     EMBEDDING_DIMENSION: int = Field(default=384, ge=16, le=4096)

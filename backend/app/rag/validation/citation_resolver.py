@@ -98,6 +98,7 @@ class ServerCitationResolver:
 
         version_ids = list({version.id for _chunk, version, _doc in rows})
         valid_pages_by_version: dict[UUID, set[int]] = {}
+        page_texts_by_version: dict[UUID, dict[int, str]] = {}
         if version_ids:
             page_rows = self.db.execute(
                 select(DocumentPage.document_version_id, DocumentPage.page_number).where(
@@ -107,6 +108,31 @@ class ServerCitationResolver:
             ).all()
             for ver_id, page_num in page_rows:
                 valid_pages_by_version.setdefault(ver_id, set()).add(int(page_num))
+
+            multipage_version_ids = list(
+                {
+                    version.id
+                    for chunk, version, _doc in rows
+                    if len(
+                        {link.page_number for link in chunk.page_links}
+                        or set(range(chunk.page_start, chunk.page_end + 1))
+                    )
+                    > 1
+                }
+            )
+            if multipage_version_ids:
+                text_rows = self.db.execute(
+                    select(DocumentPage).where(
+                        DocumentPage.hospital_id == hospital_id,
+                        DocumentPage.document_version_id.in_(multipage_version_ids),
+                    )
+                ).all()
+                for row in text_rows:
+                    page_obj = row[0] if isinstance(row, tuple) or hasattr(row, "__getitem__") else row
+                    if isinstance(page_obj, DocumentPage):
+                        page_texts_by_version.setdefault(
+                            page_obj.document_version_id, {}
+                        )[int(page_obj.page_number)] = page_obj.extracted_text
 
         allowed_bundle_ids = (
             {c.chunk_id for c in bundle.evidence_chunks} if bundle is not None else None
@@ -176,7 +202,27 @@ class ServerCitationResolver:
                 )
                 continue
 
-            pair = (chunk.id, cite.page_number)
+            resolved_page = cite.page_number
+            version_page_texts = page_texts_by_version.get(version.id)
+            if len(chunk_pages) > 1 and quote_clean and version_page_texts:
+                norm_quote = _normalize_for_match(quote_clean)
+                matched_pages = [
+                    p
+                    for p in sorted(chunk_pages)
+                    if p in version_page_texts
+                    and norm_quote in _normalize_for_match(version_page_texts[p])
+                ]
+                if matched_pages and resolved_page not in matched_pages:
+                    if len(matched_pages) == 1:
+                        resolved_page = matched_pages[0]
+                    else:
+                        rejected_count += 1
+                        rejected_reasons.append(
+                            f"Citation quote on page {cite.page_number} did not match that page's text."
+                        )
+                        continue
+
+            pair = (chunk.id, resolved_page)
             if pair in seen_pairs:
                 continue
             seen_pairs.add(pair)
@@ -188,7 +234,7 @@ class ServerCitationResolver:
                     chunk_id=chunk.id,
                     document_id=document.id,
                     document_version_id=version.id,
-                    page_number=cite.page_number,
+                    page_number=resolved_page,
                     quote=final_quote,
                     quote_hash=quote_hash,
                     verified=True,

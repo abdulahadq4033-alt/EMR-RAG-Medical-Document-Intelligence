@@ -421,3 +421,144 @@ def test_rejects_unsupported_numeric_claims_and_diagnostic_prescribing_scope(
     assert "SCOPE_VIOLATION_DIAGNOSIS" in res2.guardrail_flags
     assert "SCOPE_VIOLATION_PRESCRIBING" in res2.guardrail_flags
     assert "Metformin" not in res2.answer
+
+
+def test_multipage_citation_disambiguates_page_against_document_pages() -> None:
+    from app.models.document import DocumentPage
+    from app.rag.generation.schemas import DraftCitation
+    from app.rag.validation.citation_resolver import ServerCitationResolver
+
+    hid = uuid4()
+    pid = uuid4()
+    did = uuid4()
+    vid = uuid4()
+    cid = uuid4()
+    p1_id = uuid4()
+    p2_id = uuid4()
+
+    doc = Document(
+        id=did,
+        hospital_id=hid,
+        patient_id=pid,
+        document_type="lab_report",
+        display_name="two_page_chart.pdf",
+        status="active",
+        created_by=uuid4(),
+    )
+    ver = DocumentVersion(
+        id=vid,
+        hospital_id=hid,
+        document_id=did,
+        version_number=1,
+        object_key="tenants/h/patients/p/documents/d/v1/two.pdf",
+        sha256="c" * 64,
+        mime_type="application/pdf",
+        size_bytes=200,
+        page_count=2,
+        processing_status="indexed",
+        uploaded_by=uuid4(),
+    )
+    p1 = DocumentPage(
+        id=p1_id,
+        hospital_id=hid,
+        document_version_id=vid,
+        page_number=1,
+        extracted_text="Hemoglobin: 13.8 g/dL on Page 1.",
+        extraction_method="native_text",
+        pipeline_version="v1",
+        char_count=33,
+        replacement_char_count=0,
+        quality_score=1,
+        quality_warnings=[],
+    )
+    p2 = DocumentPage(
+        id=p2_id,
+        hospital_id=hid,
+        document_version_id=vid,
+        page_number=2,
+        extracted_text="Continue Lisinopril 10 mg orally once daily.",
+        extraction_method="native_text",
+        pipeline_version="v1",
+        char_count=44,
+        replacement_char_count=0,
+        quality_score=1,
+        quality_warnings=[],
+    )
+    chunk = DocumentChunk(
+        id=cid,
+        hospital_id=hid,
+        document_version_id=vid,
+        chunk_index=0,
+        text=f"{p1.extracted_text}\n\n{p2.extracted_text}",
+        text_sha256="d" * 64,
+        page_start=1,
+        page_end=2,
+        char_offset_start=0,
+        char_offset_end=79,
+        section_heading="LABS",
+        chunker_version="v1",
+        chunk_metadata={},
+        page_links=[
+            DocumentChunkPage(
+                id=uuid4(),
+                hospital_id=hid,
+                document_chunk_id=cid,
+                document_page_id=p1_id,
+                page_number=1,
+                char_offset_start=0,
+                char_offset_end=33,
+            ),
+            DocumentChunkPage(
+                id=uuid4(),
+                hospital_id=hid,
+                document_chunk_id=cid,
+                document_page_id=p2_id,
+                page_number=2,
+                char_offset_start=0,
+                char_offset_end=44,
+            ),
+        ],
+    )
+
+    class _MultiPageDb(_AdversarialDbSession):
+        def execute(self, stmt, _params=None):
+            sql = str(stmt)
+            if "FROM document_pages" in sql and "document_pages.extracted_text" in sql:
+                return _FakeResult([(p1,), (p2,)])
+            return super().execute(stmt, _params)
+
+    db = _MultiPageDb(
+        hospital_id=hid,
+        patient_id=pid,
+        chunk=chunk,
+        version=ver,
+        document=doc,
+        valid_pages=[1, 2],
+    )
+    resolver = ServerCitationResolver(db)  # type: ignore[arg-type]
+    report = resolver.resolve_and_verify(
+        hospital_id=hid,
+        patient_id=pid,
+        proposed_citations=[
+            DraftCitation(
+                chunk_id=cid,
+                document_id=did,
+                document_version_id=vid,
+                page_number=1,
+                quote="Hemoglobin: 13.8 g/dL on Page 1.",
+            ),
+            DraftCitation(
+                chunk_id=cid,
+                document_id=did,
+                document_version_id=vid,
+                page_number=1,  # Model misattributed Page 2 quote to Page 1 inside merged chunk
+                quote="Continue Lisinopril 10 mg orally once daily.",
+            ),
+        ],
+    )
+    assert report.rejected_count == 0
+    assert [c.page_number for c in report.verified_citations] == [1, 2]
+    assert [c.quote for c in report.verified_citations] == [
+        "Hemoglobin: 13.8 g/dL on Page 1.",
+        "Continue Lisinopril 10 mg orally once daily.",
+    ]

@@ -209,6 +209,7 @@ class StructureAwareChunker:
         chunker_version: str = "v1",
         max_chars: int = 1200,
         overlap_chars: int = 150,
+        preserve_page_boundaries: bool = False,
     ) -> None:
         if max_chars < 1:
             raise ValueError("max_chars must be positive.")
@@ -217,6 +218,7 @@ class StructureAwareChunker:
         self.chunker_version = chunker_version
         self.max_chars = max_chars
         self.overlap_chars = overlap_chars
+        self.preserve_page_boundaries = preserve_page_boundaries
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "StructureAwareChunker":
@@ -224,6 +226,7 @@ class StructureAwareChunker:
             chunker_version=settings.CHUNKER_VERSION,
             max_chars=settings.CHUNK_MAX_CHARS,
             overlap_chars=settings.CHUNK_OVERLAP_CHARS,
+            preserve_page_boundaries=settings.CHUNK_PRESERVE_PAGE_BOUNDARIES,
         )
 
     def _segment_page(
@@ -500,6 +503,13 @@ class StructureAwareChunker:
             chunk_heading = active_heading
 
         for seg in all_segments:
+            if (
+                self.preserve_page_boundaries
+                and buffer
+                and buffer[-1].page_number != seg.page_number
+            ):
+                flush_buffer(keep_overlap=False)
+
             if seg.kind == "heading":
                 if buffer and buffer_len >= max(1, int(self.max_chars * 0.35)):
                     flush_buffer(keep_overlap=False)

@@ -332,3 +332,30 @@ def test_chunking_service_is_idempotent_across_retries_and_rechunking() -> None:
     assert only_chunk.chunker_version == "v2"
     assert only_chunk.page_start == 1
     assert only_chunk.page_end == 2
+
+
+def test_from_settings_preserves_page_boundaries_for_two_page_documents(
+    unit_settings: Settings,
+) -> None:
+    p1_id = uuid4()
+    p2_id = uuid4()
+    chunker = StructureAwareChunker.from_settings(unit_settings)
+    chunks = chunker.chunk_pages(
+        [
+            PageTextInput(
+                document_page_id=p1_id,
+                page_number=1,
+                extracted_text="Hemoglobin: 13.8 g/dL.",
+            ),
+            PageTextInput(
+                document_page_id=p2_id,
+                page_number=2,
+                extracted_text="Continue Lisinopril 10 mg daily.",
+            ),
+        ]
+    )
+    assert len(chunks) == 2
+    assert chunks[0].page_start == 1 and chunks[0].page_end == 1
+    assert "Hemoglobin" in chunks[0].text
+    assert chunks[1].page_start == 2 and chunks[1].page_end == 2
+    assert "Lisinopril" in chunks[1].text
