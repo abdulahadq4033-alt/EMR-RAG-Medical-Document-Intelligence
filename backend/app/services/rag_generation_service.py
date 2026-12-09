@@ -23,13 +23,17 @@ from app.ai.prompts.grounded_emr import (
 )
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.guardrails.output.validator import validate_generated_output
 from app.models.rag import AiCitation, AiQuery, AiResponse, RetrievalRun
 from app.rag.context.builder import assemble_rag_context
 from app.rag.generation.schemas import (
-    DraftCitation,
     DraftGenerationOutput,
     DraftStructuredReference,
     validate_draft_generation_output,
+)
+from app.rag.validation.citation_resolver import (
+    ServerCitationResolver,
+    VerifiedCitation,
 )
 from app.services.retrieval_service import AuthorizedRetrievalService
 
@@ -45,9 +49,10 @@ class QueryExecutionResult:
     evidence_status: str
     answer: str
     limitations: list[str]
-    citations: list[DraftCitation]
+    citations: list[VerifiedCitation]
     structured_references: list[DraftStructuredReference]
     model_metadata: ModelRuntimeMetadata
+    guardrail_flags: list[str] = ()  # type: ignore[assignment]
 
 
 class GroundedGenerationService:
@@ -65,6 +70,7 @@ class GroundedGenerationService:
         self.retrieval_service = retrieval_service
         self.model_gateway = model_gateway
         self.settings = settings
+        self.citation_resolver = ServerCitationResolver(db)
 
     def _set_tenant_context(self, hospital_id: UUID) -> None:
         self.db.execute(
@@ -163,6 +169,7 @@ class GroundedGenerationService:
                 citations=[],
                 structured_references=[],
                 model_metadata=meta,
+                guardrail_flags=[],
             )
 
         context = assemble_rag_context(
@@ -238,19 +245,35 @@ class GroundedGenerationService:
                 citations=[],
                 structured_references=[],
                 model_metadata=meta,
+                guardrail_flags=["INVALID_MODEL_OUTPUT"],
             )
 
-        merged_limitations = list(
-            dict.fromkeys([*context.inherited_limitations, *draft.limitations])
+        # Server-side citation provenance verification and output guardrails
+        citation_report = self.citation_resolver.resolve_and_verify(
+            hospital_id=hospital_id,
+            patient_id=patient_id,
+            proposed_citations=draft.citations,
+            bundle=bundle,
         )
+        verified_refs, rejected_ref_count = (
+            self.citation_resolver.verify_structured_references(
+                proposed_refs=draft.structured_references,
+                bundle=bundle,
+            )
+        )
+        inherited_limits = list(context.inherited_limitations)
         if not meta.verified and meta.verification_note:
-            merged_limitations.append(meta.verification_note)
+            inherited_limits.append(meta.verification_note)
 
-        resp_status = (
-            "abstained"
-            if draft.evidence_status == "insufficient_evidence"
-            else "completed"
+        guardrail_res = validate_generated_output(
+            draft=draft,
+            bundle=bundle,
+            citation_report=citation_report,
+            verified_structured_refs=verified_refs,
+            rejected_structured_count=rejected_ref_count,
+            inherited_limitations=inherited_limits,
         )
+
         ai_resp = AiResponse(
             id=uuid4(),
             hospital_id=hospital_id,
@@ -258,29 +281,36 @@ class GroundedGenerationService:
             model_id=meta.model_id,
             model_revision=meta.model_revision,
             prompt_version=meta.prompt_version,
-            status=resp_status,
-            evidence_status=draft.evidence_status,
-            answer_text=draft.answer,
-            limitations_json=merged_limitations,
+            status=guardrail_res.status,
+            evidence_status=guardrail_res.evidence_status,
+            answer_text=guardrail_res.answer,
+            limitations_json=guardrail_res.limitations,
             response_json={
-                "evidence_status": draft.evidence_status,
-                "answer": draft.answer,
-                "limitations": merged_limitations,
-                "citations": [c.model_dump(mode="json") for c in draft.citations],
+                "evidence_status": guardrail_res.evidence_status,
+                "answer": guardrail_res.answer,
+                "limitations": guardrail_res.limitations,
+                "guardrail_flags": guardrail_res.guardrail_flags,
+                "citations": [
+                    {
+                        "chunk_id": str(c.chunk_id),
+                        "document_id": str(c.document_id),
+                        "document_version_id": str(c.document_version_id),
+                        "page_number": c.page_number,
+                        "quote": c.quote,
+                        "verified": True,
+                    }
+                    for c in guardrail_res.verified_citations
+                ],
                 "structured_references": [
-                    r.model_dump(mode="json") for r in draft.structured_references
+                    r.model_dump(mode="json")
+                    for r in guardrail_res.verified_structured_references
                 ],
             },
         )
         self.db.add(ai_resp)
         self.db.flush()
 
-        # Record citations matching chunks actually present in the authorized retrieval bundle
-        allowed_chunk_ids = {c.chunk_id for c in bundle.evidence_chunks}
-        for cite in draft.citations:
-            if cite.chunk_id not in allowed_chunk_ids:
-                continue
-            q_sha = hashlib.sha256(cite.quote.encode("utf-8")).hexdigest()
+        for cite in guardrail_res.verified_citations:
             self.db.add(
                 AiCitation(
                     id=uuid4(),
@@ -290,8 +320,8 @@ class GroundedGenerationService:
                     document_version_id=cite.document_version_id,
                     page_number=cite.page_number,
                     quote_text=cite.quote,
-                    quote_hash=q_sha,
-                    verified=False,
+                    quote_hash=cite.quote_hash,
+                    verified=True,
                 )
             )
 
@@ -300,13 +330,14 @@ class GroundedGenerationService:
             query_id=query_id,
             response_id=ai_resp.id,
             patient_id=patient_id,
-            status=resp_status,
-            evidence_status=draft.evidence_status,
-            answer=draft.answer,
-            limitations=merged_limitations,
-            citations=draft.citations,
-            structured_references=draft.structured_references,
+            status=guardrail_res.status,
+            evidence_status=guardrail_res.evidence_status,
+            answer=guardrail_res.answer,
+            limitations=guardrail_res.limitations,
+            citations=guardrail_res.verified_citations,
+            structured_references=guardrail_res.verified_structured_references,
             model_metadata=meta,
+            guardrail_flags=guardrail_res.guardrail_flags,
         )
 
     def get_query_result(

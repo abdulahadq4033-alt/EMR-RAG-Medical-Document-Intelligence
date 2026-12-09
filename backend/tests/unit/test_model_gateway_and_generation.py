@@ -27,6 +27,7 @@ from app.core.exceptions import AppError
 from app.database.base import Base
 import app.models  # noqa: F401
 from app.models import AiCitation, AiQuery, AiResponse, RetrievalRun
+from app.models.document import Document, DocumentChunk, DocumentVersion
 from app.rag.context import assemble_rag_context
 from app.rag.generation import validate_draft_generation_output
 from app.rag.retrieval.hybrid import RetrievedEvidenceChunk
@@ -199,13 +200,28 @@ def test_context_assembly_and_output_schema_validation() -> None:
         )
 
 
+class _FakeExecResult:
+    def __init__(self, rows):
+        self._rows = list(rows)
+
+    def all(self):
+        return list(self._rows)
+
+
 class _StubDbSession:
-    def __init__(self) -> None:
+    def __init__(self, chunk_rows=None, page_rows=None) -> None:
         self.added: list[object] = []
         self.commits = 0
+        self._chunk_rows = chunk_rows or []
+        self._page_rows = page_rows or []
 
-    def execute(self, _stmt, _params=None):
-        return None
+    def execute(self, stmt, _params=None):
+        sql = str(stmt)
+        if "FROM document_chunks" in sql:
+            return _FakeExecResult(self._chunk_rows)
+        if "FROM document_pages" in sql:
+            return _FakeExecResult(self._page_rows)
+        return _FakeExecResult([])
 
     def add(self, obj: object) -> None:
         self.added.append(obj)
@@ -346,7 +362,48 @@ def test_grounded_generation_insufficient_evidence_schema_rejection_and_outage(
     )
 
     # 2. Valid grounded response persists query, response, and citation
-    db_ok = _StubDbSession()
+    doc_row = Document(
+        id=did,
+        hospital_id=hid,
+        patient_id=pid,
+        document_type="lab_report",
+        display_name="lab.pdf",
+        status="active",
+        created_by=uid,
+    )
+    ver_row = DocumentVersion(
+        id=vid,
+        hospital_id=hid,
+        document_id=did,
+        version_number=1,
+        object_key="tenants/a/patients/p/documents/d/v1/lab.pdf",
+        sha256="a" * 64,
+        mime_type="application/pdf",
+        size_bytes=100,
+        page_count=1,
+        processing_status="indexed",
+        uploaded_by=uid,
+    )
+    chunk_row = DocumentChunk(
+        id=cid,
+        hospital_id=hid,
+        document_version_id=vid,
+        chunk_index=0,
+        text="Glucose 96 mg/dL",
+        text_sha256="a" * 64,
+        page_start=1,
+        page_end=1,
+        char_offset_start=0,
+        char_offset_end=16,
+        section_heading="LABS",
+        chunker_version="v1",
+        chunk_metadata={},
+        page_links=[],
+    )
+    db_ok = _StubDbSession(
+        chunk_rows=[(chunk_row, ver_row, doc_row)],
+        page_rows=[(vid, 1)],
+    )
     gw_ok = _StubGateway(
         payload={
             "evidence_status": "answered",

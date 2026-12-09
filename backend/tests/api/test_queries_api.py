@@ -10,7 +10,7 @@ from app.api.dependencies.auth import AuthenticatedPrincipal, require_clinical_r
 from app.api.routes.queries import get_generation_service, get_model_gateway
 from app.core.config import Settings
 from app.main import create_app
-from app.rag.generation import DraftCitation
+from app.rag.validation import VerifiedCitation
 from app.services.rag_generation_service import QueryExecutionResult
 
 
@@ -34,12 +34,14 @@ class _StubGenerationService:
             answer="The uploaded lab report documents Glucose 96 mg/dL.",
             limitations=["MedGemma 2 E4B is unverified until runtime, license, and hardware checks are completed."],
             citations=[
-                DraftCitation(
+                VerifiedCitation(
                     chunk_id=uuid4(),
                     document_id=uuid4(),
                     document_version_id=uuid4(),
                     page_number=1,
                     quote="Glucose 96 mg/dL",
+                    quote_hash="a" * 64,
+                    verified=True,
                 )
             ],
             structured_references=[],
@@ -93,6 +95,7 @@ def test_patient_query_and_ai_health_endpoints(unit_settings: Settings) -> None:
     assert body["evidence_status"] == "answered"
     assert body["model_metadata"]["verified"] is False
     assert len(body["citations"]) == 1
+    assert body["citations"][0]["verified"] is True
 
 
 def test_patient_query_requires_authentication(unit_settings: Settings) -> None:

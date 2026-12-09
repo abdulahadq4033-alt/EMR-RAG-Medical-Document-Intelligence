@@ -35,6 +35,7 @@ class CitationResponseItem(BaseModel):
     document_version_id: UUID
     page_number: int
     quote: str = ""
+    verified: bool = False
 
 
 class StructuredReferenceResponseItem(BaseModel):
@@ -69,6 +70,7 @@ class PatientQueryResponse(BaseModel):
     citations: list[CitationResponseItem]
     structured_references: list[StructuredReferenceResponseItem]
     model_metadata: ModelMetadataResponse
+    guardrail_flags: list[str] = Field(default_factory=list)
 
 
 def get_model_gateway(
@@ -140,6 +142,7 @@ def query_patient_records(
                 document_version_id=c.document_version_id,
                 page_number=c.page_number,
                 quote=c.quote,
+                verified=c.verified,
             )
             for c in result.citations
         ],
@@ -159,6 +162,7 @@ def query_patient_records(
             verified=result.model_metadata.verified,
             verification_note=result.model_metadata.verification_note,
         ),
+        guardrail_flags=list(result.guardrail_flags),
     )
 
 
@@ -187,6 +191,7 @@ def get_patient_query_result(
                 document_version_id=c.document_version_id,
                 page_number=c.page_number,
                 quote=c.quote_text,
+                verified=c.verified,
             )
             for c in resp.citations
         ],
@@ -207,4 +212,5 @@ def get_patient_query_result(
             verified=False,
             verification_note=None,
         ),
+        guardrail_flags=list((resp.response_json or {}).get("guardrail_flags") or []),
     )

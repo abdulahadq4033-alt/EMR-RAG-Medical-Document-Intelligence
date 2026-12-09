@@ -3,9 +3,9 @@
 > Update this file only after the implementation has been reviewed and verified. Documentation completion is not implementation completion.
 
 ## Current status
-- Overall implementation: In progress (Tasks 01–12 implemented; Tasks 13–15 remaining)
-- Current phase: Phase 10 — Generation and guardrails (Task 12 complete; Task 13 citation/output guardrails next)
-- Next task: Task 13 — Citation and output guardrails
+- Overall implementation: In progress (Tasks 01–13 implemented; Tasks 14–15 remaining)
+- Current phase: Phase 10 — Generation and guardrails (Tasks 12–13 complete; awaiting live Docker integration run)
+- Next task: Task 14 — Frontend vertical slice
 
 ## Phase checklist
 - [x] Phase 0 — Requirements and architecture review (Task 01)
@@ -18,13 +18,14 @@
 - [x] Phase 7 — Chunking and embeddings (Task 09)
 - [x] Phase 8 — ChromaDB indexing and rebuild (Task 10)
 - [x] Phase 9 — Authorized retrieval (Task 11)
-- [ ] Phase 10 — Generation and guardrails (Task 12 complete; Task 13 pending)
+- [x] Phase 10 — Generation and guardrails (Tasks 12–13)
 - [ ] Phase 11 — Frontend vertical slice (Task 14)
 - [ ] Phase 12 — Hardening and observability (Task 15)
 
 ## Verified tests
 - Unit tests (`backend/tests/unit`): 45 passed (`test_config_and_logging.py`, `test_tenant_models.py`, `test_seed_data.py`, `test_clinical_models_and_security.py`, `test_document_validation_and_models.py`, `test_extraction_and_ocr.py`, `test_chunking_and_embeddings.py`, `test_chroma_indexing_and_rebuild.py`, `test_authorized_retrieval.py`, `test_model_gateway_and_generation.py`).
 - API tests (`backend/tests/api`): 14 passed (`test_health.py`, `test_document_pages_api.py`, `test_document_chunks_api.py`, `test_retrieval_api.py`, `test_queries_api.py`).
+- Security tests (`backend/tests/security`): 3 passed (`test_citation_and_output_guardrails.py`).
 - Integration tests (`backend/tests/integration`): Not run in the current session because Docker Desktop (PostgreSQL/MinIO/Redis) was not running; run `alembic upgrade head` and `pytest backend/tests/integration -v` once containers are started.
 - Local Tesseract binary check: `check_tesseract_availability()` returned `available=False` (Tesseract executable not installed on local PATH/`TESSERACT_CMD`).
 
@@ -40,4 +41,4 @@
 - Local Tesseract OCR installation path (`TESSERACT_CMD`) for scanned-page OCR testing against real binaries.
 
 ## Next implementation task
-Run Task 13 (Citation and output guardrails) from `docs/13_ANTIGRAVITY_TASK_PROMPTS.md`.
+Run Task 14 (Frontend vertical slice) from `docs/13_ANTIGRAVITY_TASK_PROMPTS.md`.
