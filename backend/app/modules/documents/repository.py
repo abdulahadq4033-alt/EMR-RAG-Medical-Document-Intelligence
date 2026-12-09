@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.document import Document, DocumentVersion, ProcessingJob
+from app.models.document import Document, DocumentPage, DocumentVersion, ProcessingJob
 
 
 class DocumentRepository:
@@ -88,5 +88,42 @@ class DocumentRepository:
             select(ProcessingJob).where(
                 ProcessingJob.hospital_id == hospital_id,
                 ProcessingJob.id == job_id,
+            )
+        ).scalar_one_or_none()
+
+    def get_version(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> DocumentVersion | None:
+        return self.db.execute(
+            select(DocumentVersion).where(
+                DocumentVersion.hospital_id == hospital_id,
+                DocumentVersion.id == version_id,
+            )
+        ).scalar_one_or_none()
+
+    def list_version_pages(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> list[DocumentPage]:
+        return list(
+            self.db.execute(
+                select(DocumentPage)
+                .where(
+                    DocumentPage.hospital_id == hospital_id,
+                    DocumentPage.document_version_id == version_id,
+                )
+                .order_by(DocumentPage.page_number.asc())
+            )
+            .scalars()
+            .all()
+        )
+
+    def get_version_page(
+        self, *, hospital_id: UUID, version_id: UUID, page_number: int
+    ) -> DocumentPage | None:
+        return self.db.execute(
+            select(DocumentPage).where(
+                DocumentPage.hospital_id == hospital_id,
+                DocumentPage.document_version_id == version_id,
+                DocumentPage.page_number == page_number,
             )
         ).scalar_one_or_none()

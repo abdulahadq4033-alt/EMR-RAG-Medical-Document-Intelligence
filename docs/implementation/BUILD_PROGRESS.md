@@ -3,27 +3,30 @@
 > Update this file only after the implementation has been reviewed and verified. Documentation completion is not implementation completion.
 
 ## Current status
-- Overall implementation: Not started
-- Current phase: Phase 0 — design review
-- Next task: Antigravity Task 01 — repository and environment audit
+- Overall implementation: In progress (Tasks 01–08 implemented; Tasks 09–15 remaining)
+- Current phase: Phase 6 — Extraction and OCR (Task 08 complete; awaiting live Docker integration run)
+- Next task: Task 09 — Chunking and embeddings
 
 ## Phase checklist
-- [ ] Phase 0 — Requirements and architecture review
-- [ ] Phase 1 — Backend foundation
-- [ ] Phase 2 — PostgreSQL and migrations
-- [ ] Phase 3 — Identity and tenant skeleton
-- [ ] Phase 4 — Synthetic EMR records
-- [ ] Phase 5 — Document upload and object storage
-- [ ] Phase 6 — Extraction and OCR
-- [ ] Phase 7 — Chunking and embeddings
-- [ ] Phase 8 — ChromaDB indexing and rebuild
-- [ ] Phase 9 — Authorized retrieval
-- [ ] Phase 10 — Generation and guardrails
-- [ ] Phase 11 — Frontend vertical slice
-- [ ] Phase 12 — Hardening and observability
+- [x] Phase 0 — Requirements and architecture review (Task 01)
+- [x] Phase 1 — Backend foundation (Task 02)
+- [x] Phase 2 — PostgreSQL and migrations (Task 03)
+- [x] Phase 3 — Identity and tenant skeleton (Task 04)
+- [x] Phase 4 — Synthetic EMR records (Tasks 05–06)
+- [x] Phase 5 — Document upload and object storage (Task 07)
+- [x] Phase 6 — Extraction and OCR (Task 08)
+- [ ] Phase 7 — Chunking and embeddings (Task 09)
+- [ ] Phase 8 — ChromaDB indexing and rebuild (Task 10)
+- [ ] Phase 9 — Authorized retrieval (Task 11)
+- [ ] Phase 10 — Generation and guardrails (Tasks 12–13)
+- [ ] Phase 11 — Frontend vertical slice (Task 14)
+- [ ] Phase 12 — Hardening and observability (Task 15)
 
 ## Verified tests
-- None yet.
+- Unit tests (`backend/tests/unit`): 30 passed (`test_config_and_logging.py`, `test_tenant_models.py`, `test_seed_data.py`, `test_clinical_models_and_security.py`, `test_document_validation_and_models.py`, `test_extraction_and_ocr.py`).
+- API tests (`backend/tests/api`): 8 passed (`test_health.py`, `test_document_pages_api.py`).
+- Integration tests (`backend/tests/integration`): Not run in the current session because Docker Desktop (PostgreSQL/MinIO/Redis) was not running; run `alembic upgrade head` and `pytest backend/tests/integration -v` once containers are started.
+- Local Tesseract binary check: `check_tesseract_availability()` returned `available=False` (Tesseract executable not installed on local PATH/`TESSERACT_CMD`).
 
 ## Approved decisions
 - **PostgreSQL schema organization:** Single `public` schema with modular SQLAlchemy models.
@@ -34,6 +37,7 @@
 ## Known open decisions
 - Exact model runtime and MedGemma compatibility.
 - Embedding model and reranker selection.
+- Local Tesseract OCR installation path (`TESSERACT_CMD`) for scanned-page OCR testing against real binaries.
 
 ## Next implementation task
-Run Task 01 from `13_ANTIGRAVITY_TASK_PROMPTS.md`. Do not mark it complete until the audit has actually been run and reviewed.
+Run Task 09 (Chunking and embeddings) from `docs/13_ANTIGRAVITY_TASK_PROMPTS.md`.

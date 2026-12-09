@@ -14,6 +14,10 @@ class ObjectStorageError(RuntimeError):
     """Raised when object storage operations fail."""
 
 
+class ObjectNotFoundError(ObjectStorageError):
+    """Raised when an expected object key does not exist in storage."""
+
+
 class ObjectStorageProtocol(Protocol):
     """Interface for private document binary storage."""
 
@@ -29,6 +33,27 @@ class ObjectStorageProtocol(Protocol):
     def put_object(
         self, *, object_key: str, data: bytes, content_type: str
     ) -> None: ...
+
+    def get_object(self, *, object_key: str) -> bytes: ...
+
+    def get_object(self, *, object_key: str) -> bytes:
+        response = None
+        try:
+            response = self._client.get_object(
+                bucket_name=self._bucket,
+                object_name=object_key,
+            )
+            return response.read()
+        except S3Error as exc:
+            if exc.code in {"NoSuchKey", "NoSuchBucket"}:
+                raise ObjectNotFoundError("Document object was not found") from exc
+            raise ObjectStorageError("Failed to read document object") from exc
+        except Exception as exc:
+            raise ObjectStorageError("Object storage unavailable") from exc
+        finally:
+            if response is not None:
+                response.close()
+                response.release_conn()
 
     def delete_object(self, *, object_key: str) -> None: ...
 
@@ -86,6 +111,25 @@ class MinioObjectStorage:
             raise ObjectStorageError("Failed to store document object") from exc
         except Exception as exc:
             raise ObjectStorageError("Object storage unavailable") from exc
+
+    def get_object(self, *, object_key: str) -> bytes:
+        response = None
+        try:
+            response = self._client.get_object(
+                bucket_name=self._bucket,
+                object_name=object_key,
+            )
+            return response.read()
+        except S3Error as exc:
+            if exc.code in {"NoSuchKey", "NoSuchBucket"}:
+                raise ObjectNotFoundError("Document object was not found") from exc
+            raise ObjectStorageError("Failed to read document object") from exc
+        except Exception as exc:
+            raise ObjectStorageError("Object storage unavailable") from exc
+        finally:
+            if response is not None:
+                response.close()
+                response.release_conn()
 
     def delete_object(self, *, object_key: str) -> None:
         try:

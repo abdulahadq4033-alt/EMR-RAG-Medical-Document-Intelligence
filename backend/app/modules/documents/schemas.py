@@ -1,6 +1,7 @@
 """Pydantic schemas for patient documents, versions, and processing jobs."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
@@ -81,3 +82,22 @@ class ProcessingJobResponse(BaseModel):
     created_at: datetime
     started_at: datetime | None
     completed_at: datetime | None
+
+
+class DocumentPageResponse(BaseModel):
+    """Extracted document page text, provenance, and quality indicators."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    document_version_id: UUID
+    page_number: int
+    extracted_text: str
+    extraction_method: str
+    pipeline_version: str
+    char_count: int
+    replacement_char_count: int
+    ocr_confidence: Decimal | None
+    quality_score: Decimal
+    quality_warnings: list[str]
+    extracted_at: datetime

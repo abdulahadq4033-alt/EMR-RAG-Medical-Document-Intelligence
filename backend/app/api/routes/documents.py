@@ -15,6 +15,7 @@ from app.core.exceptions import AppError
 from app.database.connection import get_db
 from app.modules.documents.schemas import (
     DocumentListResponse,
+    DocumentPageResponse,
     DocumentResponse,
     DocumentType,
     DocumentUploadResponse,
@@ -151,3 +152,36 @@ def get_processing_job(
         hospital_id=principal.hospital_id, job_id=job_id
     )
     return ProcessingJobResponse.model_validate(job)
+
+
+@router.get(
+    "/document-versions/{version_id}/pages",
+    response_model=list[DocumentPageResponse],
+)
+def list_document_version_pages(
+    version_id: UUID,
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> list[DocumentPageResponse]:
+    pages = service.list_version_pages(
+        hospital_id=principal.hospital_id, version_id=version_id
+    )
+    return [DocumentPageResponse.model_validate(page) for page in pages]
+
+
+@router.get(
+    "/document-versions/{version_id}/pages/{page_number}",
+    response_model=DocumentPageResponse,
+)
+def get_document_version_page(
+    version_id: UUID,
+    page_number: int,
+    principal: AuthenticatedPrincipal = Depends(require_clinical_read),
+    service: DocumentService = Depends(get_document_service),
+) -> DocumentPageResponse:
+    page = service.get_version_page(
+        hospital_id=principal.hospital_id,
+        version_id=version_id,
+        page_number=page_number,
+    )
+    return DocumentPageResponse.model_validate(page)

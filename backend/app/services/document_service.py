@@ -1,5 +1,7 @@
 """Document upload, validation, object storage, and metadata orchestration."""
 
+from collections.abc import Callable
+import logging
 from uuid import UUID, uuid4
 
 from fastapi import status
@@ -8,11 +10,22 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.guardrails.document.validator import validate_pdf_upload
-from app.models.document import Document, DocumentVersion, ProcessingJob
+from app.models.document import Document, DocumentPage, DocumentVersion, ProcessingJob
 from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.schemas import DocumentType, DocumentUploadResponse
 from app.modules.patients.repository import PatientRepository
 from app.services.object_storage import ObjectStorageError, ObjectStorageProtocol
+
+logger = logging.getLogger(__name__)
+
+
+def _default_enqueue_ingestion(hospital_id: UUID, job_id: UUID) -> None:
+    from app.workers.tasks import ingest_document_version
+
+    ingest_document_version.apply_async(
+        args=(str(hospital_id), str(job_id)),
+        retry=False,
+    )
 
 
 class DocumentService:
@@ -24,10 +37,12 @@ class DocumentService:
         db: Session,
         storage: ObjectStorageProtocol,
         settings: Settings,
+        task_dispatcher: Callable[[UUID, UUID], None] | None = None,
     ) -> None:
         self.db = db
         self.storage = storage
         self.settings = settings
+        self.task_dispatcher = task_dispatcher or _default_enqueue_ingestion
         self.patients = PatientRepository(db)
         self.documents = DocumentRepository(db)
 
@@ -144,6 +159,19 @@ class DocumentService:
             self.storage.delete_object(object_key=object_key)
             raise
 
+        try:
+            self.task_dispatcher(hospital_id, job_id)
+        except Exception as exc:
+            # ProcessingJob stays durably queued in PostgreSQL even if broker publish fails
+            logger.warning(
+                "Failed to enqueue document ingestion task; job remains queued",
+                extra={
+                    "job_id": str(job_id),
+                    "document_version_id": str(version_id),
+                    "error_type": exc.__class__.__name__,
+                },
+            )
+
         return DocumentUploadResponse(
             document_id=document_id,
             document_version_id=version_id,
@@ -200,3 +228,35 @@ class DocumentService:
                 message="Processing job was not found.",
             )
         return job
+
+    def list_version_pages(
+        self, *, hospital_id: UUID, version_id: UUID
+    ) -> list[DocumentPage]:
+        version = self.documents.get_version(
+            hospital_id=hospital_id, version_id=version_id
+        )
+        if version is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Document version was not found.",
+            )
+        return self.documents.list_version_pages(
+            hospital_id=hospital_id, version_id=version_id
+        )
+
+    def get_version_page(
+        self, *, hospital_id: UUID, version_id: UUID, page_number: int
+    ) -> DocumentPage:
+        page = self.documents.get_version_page(
+            hospital_id=hospital_id,
+            version_id=version_id,
+            page_number=page_number,
+        )
+        if page is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="RESOURCE_NOT_FOUND",
+                message="Document page was not found.",
+            )
+        return page

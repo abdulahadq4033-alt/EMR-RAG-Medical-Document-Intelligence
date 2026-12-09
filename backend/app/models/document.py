@@ -1,6 +1,7 @@
 """Document, document version, and asynchronous processing job ORM models."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -12,12 +13,14 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
+    Text,
     UniqueConstraint,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -158,6 +161,13 @@ class DocumentVersion(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         passive_deletes="all",
         overlaps="hospital,document",
     )
+    pages: Mapped[list["DocumentPage"]] = relationship(
+        back_populates="document_version",
+        foreign_keys="DocumentPage.document_version_id",
+        primaryjoin="and_(DocumentVersion.hospital_id == DocumentPage.hospital_id, DocumentVersion.id == DocumentPage.document_version_id)",
+        passive_deletes="all",
+        overlaps="hospital,document",
+    )
 
 
 class ProcessingJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -230,6 +240,94 @@ class ProcessingJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     hospital: Mapped["Hospital"] = relationship(overlaps="document_version")
     document_version: Mapped["DocumentVersion"] = relationship(
         back_populates="jobs",
+        foreign_keys=[hospital_id, document_version_id],
+        overlaps="hospital",
+    )
+
+
+class DocumentPage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Extracted page text and provenance for a specific document version."""
+
+    __tablename__ = "document_pages"
+    __table_args__ = (
+        CheckConstraint("page_number >= 1", name="page_number_positive"),
+        CheckConstraint(
+            "extraction_method IN ('native_text', 'ocr')",
+            name="extraction_method_valid",
+        ),
+        CheckConstraint("char_count >= 0", name="char_count_nonnegative"),
+        CheckConstraint(
+            "replacement_char_count >= 0",
+            name="replacement_char_count_nonnegative",
+        ),
+        CheckConstraint(
+            "ocr_confidence IS NULL OR (ocr_confidence >= 0 AND ocr_confidence <= 100)",
+            name="ocr_confidence_range",
+        ),
+        CheckConstraint(
+            "quality_score >= 0 AND quality_score <= 1",
+            name="quality_score_range",
+        ),
+        ForeignKeyConstraint(
+            ["hospital_id", "document_version_id"],
+            ["document_versions.hospital_id", "document_versions.id"],
+            ondelete="RESTRICT",
+            name="fk_document_pages_hospital_version",
+        ),
+        UniqueConstraint(
+            "document_version_id",
+            "page_number",
+            name="uq_document_pages_document_version_id_page_number",
+        ),
+        UniqueConstraint(
+            "hospital_id",
+            "id",
+            name="uq_document_pages_hospital_id_id",
+        ),
+        Index(
+            "ix_document_pages_hospital_version_page",
+            "hospital_id",
+            "document_version_id",
+            "page_number",
+        ),
+    )
+
+    hospital_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("hospitals.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    document_version_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), nullable=False
+    )
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    extracted_text: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    extraction_method: Mapped[str] = mapped_column(String(32), nullable=False)
+    pipeline_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    char_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    replacement_char_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    ocr_confidence: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2), nullable=True
+    )
+    quality_score: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
+    quality_warnings: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    extracted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    hospital: Mapped["Hospital"] = relationship(overlaps="document_version,pages")
+    document_version: Mapped["DocumentVersion"] = relationship(
+        back_populates="pages",
         foreign_keys=[hospital_id, document_version_id],
         overlaps="hospital",
     )
