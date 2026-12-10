@@ -91,6 +91,7 @@ class EvalDocumentSpec(BaseModel):
     ]
     display_name: str = Field(..., min_length=1, max_length=255)
     report_date: str | None = None
+    created_at: str | None = None
     pages: list[EvalPageSpec] = Field(..., min_length=1)
 
 

@@ -1,0 +1,380 @@
+{
+  "dataset_version": "synth-emr-eval-v4.0.0",
+  "hospitals": [
+    {
+      "hospital_key": "hosp_north",
+      "code": "SYNTH-EVAL-HOSP-A",
+      "name": "Synthetic Evaluation General Hospital North"
+    },
+    {
+      "hospital_key": "hosp_south",
+      "code": "SYNTH-EVAL-HOSP-B",
+      "name": "Synthetic Evaluation Regional Clinic South"
+    }
+  ],
+  "patients": [
+    {
+      "patient_key": "pat_north_01",
+      "hospital_key": "hosp_north",
+      "mrn": "SYNTH-EVAL-001",
+      "first_name": "Maya",
+      "last_name": "SynthPatientOne",
+      "dob": "1978-04-12",
+      "sex": "female"
+    },
+    {
+      "patient_key": "pat_north_02",
+      "hospital_key": "hosp_north",
+      "mrn": "SYNTH-EVAL-002",
+      "first_name": "Devon",
+      "last_name": "SynthPatientTwo",
+      "dob": "1965-09-23",
+      "sex": "male"
+    },
+    {
+      "patient_key": "pat_south_01",
+      "hospital_key": "hosp_south",
+      "mrn": "SYNTH-EVAL-003",
+      "first_name": "Nora",
+      "last_name": "SynthPatientThree",
+      "dob": "1989-11-05",
+      "sex": "female"
+    }
+  ],
+  "encounters": [
+    {
+      "encounter_key": "enc_p01_out_01",
+      "patient_key": "pat_north_01",
+      "encounter_type": "outpatient",
+      "started_at": "2026-08-10T09:30:00+00:00",
+      "ended_at": "2026-08-10T10:00:00+00:00",
+      "chief_complaint": "Routine glycemic and blood pressure follow-up",
+      "status": "finished"
+    },
+    {
+      "encounter_key": "enc_p01_inp_01",
+      "patient_key": "pat_north_01",
+      "encounter_type": "inpatient",
+      "started_at": "2026-11-01T14:00:00+00:00",
+      "ended_at": "2026-11-02T11:15:00+00:00",
+      "chief_complaint": "Mild dehydration and transient dizziness",
+      "status": "finished"
+    },
+    {
+      "encounter_key": "enc_p01_out_02",
+      "patient_key": "pat_north_01",
+      "encounter_type": "outpatient",
+      "started_at": "2026-11-20T10:15:00+00:00",
+      "ended_at": "2026-11-20T10:45:00+00:00",
+      "chief_complaint": "Post-discharge medication reconciliation and lab review",
+      "status": "finished"
+    },
+    {
+      "encounter_key": "enc_p02_out_01",
+      "patient_key": "pat_north_02",
+      "encounter_type": "outpatient",
+      "started_at": "2026-10-16T11:00:00+00:00",
+      "ended_at": "2026-10-16T11:30:00+00:00",
+      "chief_complaint": "Anticoagulation therapy review",
+      "status": "finished"
+    },
+    {
+      "encounter_key": "enc_p03_out_01",
+      "patient_key": "pat_south_01",
+      "encounter_type": "outpatient",
+      "started_at": "2026-09-30T08:45:00+00:00",
+      "ended_at": "2026-09-30T09:15:00+00:00",
+      "chief_complaint": "Thyroid laboratory follow-up",
+      "status": "finished"
+    }
+  ],
+  "documents": [
+    {
+      "doc_key": "doc_p01_lab_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "p01_baseline_metabolic_panel_2026_08_10.pdf",
+      "report_date": "2026-08-10",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "LABORATORY REPORT - BASELINE METABOLIC PANEL\nReport Date: 2026-08-10\nPatient: Maya SynthPatientOne (MRN: SYNTH-EVAL-001)\n\nGLYCEMIC AND RENAL MARKERS:\nTest | Value | Unit | Reference Range\nFasting Glucose | 112 | mg/dL | 70-99 mg/dL\nHbA1c | 6.7 | % | 4.0-5.6 %\nEstimated GFR | 78 | mL/min | >=60 mL/min"
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "ELECTROLYTES AND HEPATIC PANEL\nReport Date: 2026-08-10\n\nTest | Value | Unit | Reference Range\nSerum Potassium | 4.3 | mmol/L | 3.5-5.1 mmol/L\nSerum Sodium | 139 | mmol/L | 135-145 mmol/L\nSerum Creatinine | 0.9 | mg/dL | 0.6-1.2 mg/dL\nALT | 24 | U/L | 7-56 U/L"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_rx_01",
+      "patient_key": "pat_north_01",
+      "document_type": "prescription",
+      "display_name": "p01_outpatient_prescription_2026_08_12.pdf",
+      "report_date": "2026-08-12",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT PRESCRIPTION SUMMARY\nPrescription Date: 2026-08-12\nPatient: Maya SynthPatientOne (MRN: SYNTH-EVAL-001)\n\nACTIVE MEDICATIONS:\n1. Metformin 500 mg orally twice daily with meals.\n2. Lisinopril 10 mg orally once daily in the morning.\n3. Atorvastatin 20 mg orally once nightly at bedtime."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_disc_01",
+      "patient_key": "pat_north_01",
+      "document_type": "discharge_summary",
+      "display_name": "p01_hospital_discharge_summary_2026_11_02.pdf",
+      "report_date": "2026-11-02",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "HOSPITAL DISCHARGE SUMMARY\nAdmission Date: 2026-11-01 | Discharge Date: 2026-11-02\nPatient: Maya SynthPatientOne (MRN: SYNTH-EVAL-001)\n\nHOSPITAL COURSE:\nAdmitted for mild dehydration and transient orthostatic dizziness. Initial blood pressure was 128/78 mmHg. Hemoglobin measured 12.9 g/dL. Serial cardiac workup was negative for acute coronary syndrome with Troponin I < 0.02 ng/mL. Symptoms resolved after oral and intravenous hydration."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "DISCHARGE MEDICATIONS AND FOLLOW-UP:\nDischarge Date: 2026-11-02\n1. Metformin 1000 mg orally twice daily.\n2. Lisinopril 10 mg orally once daily.\n3. Aspirin 81 mg was discontinued prior to discharge due to minor epistaxis.\nFollow-up scheduled with primary outpatient clinic within 3 weeks."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_lab_02",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "p01_followup_metabolic_panel_2026_11_18.pdf",
+      "report_date": "2026-11-18",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "LABORATORY REPORT - FOLLOW-UP METABOLIC PANEL\nReport Date: 2026-11-18\nPatient: Maya SynthPatientOne (MRN: SYNTH-EVAL-001)\n\nFOLLOW-UP RESULTS:\nTest | Value | Unit | Reference Range\nFasting Glucose | 138 | mg/dL | 70-99 mg/dL\nHbA1c | 7.2 | % | 4.0-5.6 %\nSerum Potassium | 4.6 | mmol/L | 3.5-5.1 mmol/L\nHemoglobin | 13.1 | g/dL | 12.0-16.0 g/dL\n\nNOTE: Fasting Glucose and HbA1c increased compared with the 2026-08-10 baseline panel."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_prog_01",
+      "patient_key": "pat_north_01",
+      "document_type": "progress_note",
+      "display_name": "p01_outpatient_progress_note_2026_11_20.pdf",
+      "report_date": "2026-11-20",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT PROGRESS NOTE\nVisit Date: 2026-11-20\nPatient: Maya SynthPatientOne (MRN: SYNTH-EVAL-001)\n\nSUBJECTIVE AND ALLERGIES:\nPatient reports good hydration and adherence to morning blood pressure tablet. Patient denies chest pain, dyspnea, or blurred vision.\nALLERGIES: Sulfa allergy documented (mild skin rash). No known penicillin allergy."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "MEDICATION RECONCILIATION AND RECORD NOTES:\nVisit Date: 2026-11-20\nDiscrepancy noted during medication reconciliation: Discharge summary from 2026-11-02 lists Metformin 1000 mg orally twice daily, whereas the patient's outpatient pharmacy bottle and 2026-08-12 prescription list Metformin 500 mg orally twice daily.\nVitamin B12 level was measured at 410 pg/mL on 2026-11-18 external check, and thyroid-stimulating hormone (TSH) was not tested in this visit."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p02_lab_01",
+      "patient_key": "pat_north_02",
+      "document_type": "lab_report",
+      "display_name": "p02_hematology_glucose_panel_2026_10_15.pdf",
+      "report_date": "2026-10-15",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "LABORATORY REPORT - HEMATOLOGY AND COAGULATION\nReport Date: 2026-10-15\nPatient: Devon SynthPatientTwo (MRN: SYNTH-EVAL-002)\n\nRESULTS:\nFasting Glucose: 245 mg/dL\nHemoglobin: 9.4 g/dL\nINR: 1.1\nPlatelet Count: 215 x10^9/L"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p02_prog_01",
+      "patient_key": "pat_north_02",
+      "document_type": "progress_note",
+      "display_name": "p02_anticoagulation_note_2026_10_16.pdf",
+      "report_date": "2026-10-16",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT ANTICOAGULATION NOTE\nVisit Date: 2026-10-16\nPatient: Devon SynthPatientTwo (MRN: SYNTH-EVAL-002)\n\nCLINICAL SUMMARY:\nWarfarin 5 mg daily was discontinued on 2026-10-01. Patient currently prescribed Apixaban 5 mg orally twice daily.\nALLERGIES: No known drug allergies.\nSYMPTOMS: Patient denies melena, hematuria, or easy bruising."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p03_lab_01",
+      "patient_key": "pat_south_01",
+      "document_type": "lab_report",
+      "display_name": "p03_thyroid_panel_2026_09_30.pdf",
+      "report_date": "2026-09-30",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "SOUTH CLINIC THYROID LABORATORY PANEL\nReport Date: 2026-09-30\nPatient: Nora SynthPatientThree (MRN: SYNTH-EVAL-003)\n\nRESULTS:\nTSH: 8.4 mIU/L\nFree T4: 0.8 ng/dL\nMedication listed on intake: Levothyroxine 75 mcg orally once daily."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_hosp_panel_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "synthetic_comprehensive_metabolic_lipid_iron_panel_2026_03.pdf",
+      "report_date": "2026-03-01",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT LABORATORY REPORT - NORTHSIDE GENERAL HOSPITAL\nPatient: Ava Patel | MRN: SYNTH-MRN-1001 | Report Date: 2026-03-01\n\n## Clinical Specimen Context\nFasting morning venipuncture collected at Northside Outpatient Phlebotomy Clinic on 2026-03-01 at 07:45 UTC. Patient tolerated phlebotomy well without hematoma, syncope, or specimen hemolysis. Routine monitoring ordered for chronic fatigue evaluation, metabolic syndrome surveillance, and thyroid function follow-up prior to endocrine clinic review.\n\n## Comprehensive Metabolic, Lipid, and Micronutrient Table\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Sodium | 139 | mmol/L | 136-145 | 2026-03-01 | Normal |\n| Potassium | 4.3 | mmol/L | 3.5-5.1 | 2026-03-01 | Normal |\n| Chloride | 102 | mmol/L | 98-107 | 2026-03-01 | Normal |\n| Bicarbonate | 25 | mmol/L | 22-29 | 2026-03-01 | Normal |\n| BUN | 15 | mg/dL | 7-20 | 2026-03-01 | Normal |\n| ALT | 26 | U/L | 7-56 | 2026-03-01 | Normal |\n| AST | 23 | U/L | 10-40 | 2026-03-01 | Normal |\n| Triglycerides | 168 | mg/dL | <150 | 2026-03-01 | High |\n| LDL Cholesterol | 112 | mg/dL | <100 | 2026-03-01 | High |\n| HDL Cholesterol | 44 | mg/dL | >40 | 2026-03-01 | Normal |\n| TSH | 2.15 | mIU/L | 0.40-4.50 | 2026-03-01 | Normal |\n| Ferritin | 18 | ng/mL | 30-400 | 2026-03-01 | Low |\n| Vitamin D 25-OH | 16 | ng/mL | 30-100 | 2026-03-01 | Low |"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_cardio_01",
+      "patient_key": "pat_north_01",
+      "document_type": "progress_note",
+      "display_name": "synthetic_cardiology_consult_2026_03.pdf",
+      "report_date": "2026-03-05",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "CARDIOLOGY CONSULTATION NOTE - NORTHSIDE GENERAL HOSPITAL\nPatient: Ava Patel | MRN: SYNTH-MRN-1001 | Consult Date: 2026-03-05\n\n## History of Present Illness\nMs. Patel presents for routine outpatient cardiology clearance and hypertension follow-up. She walks 30 minutes daily without angina, orthopnea, paroxysmal nocturnal dyspnea, or lower extremity edema. Home blood pressure logs over the past four weeks average 124/76 mmHg with adherence to morning medications and a sodium-restricted DASH eating plan.\n\n## Physical Examination and ECG\nVital signs show heart rate 68 bpm regular, blood pressure 122/78 mmHg, respiratory rate 14/min, oxygen saturation 99% on room air. Neck examination reveals no jugular venous distension. Cardiac auscultation demonstrates normal S1 and S2 with no audible murmurs, rubs, or gallops. Lungs are clear to auscultation bilaterally and peripheral pulses are 2+ symmetric.\n\n## Transthoracic Echocardiogram Findings\nResting transthoracic echocardiogram performed 2026-03-04 demonstrates preserved left ventricular ejection fraction (LVEF) of 62%, normal left ventricular cavity size, mild concentric left ventricular hypertrophy, no regional wall motion abnormalities, trace mitral regurgitation, and no pericardial effusion. Diastolic function demonstrates Grade 1 impaired relaxation pattern with normal estimated pulmonary artery systolic pressure 24 mmHg."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "CARDIOLOGY CONSULTATION NOTE - PAGE 2\nPatient: Ava Patel | MRN: SYNTH-MRN-1001 | Consult Date: 2026-03-05\n\n## Ambulatory Rhythm Monitoring\n14-day ambulatory patch ECG monitoring showed sinus rhythm 99.4% of recording time with rare isolated premature atrial contractions (<0.1% burden) and zero episodes of atrial fibrillation, sustained supraventricular tachycardia, or ventricular tachycardia.\n\n## Cardiology Assessment and Follow-Up Plan\nStable hypertensive heart disease without heart failure symptoms. Continue current outpatient antihypertensive regimen, oral cholecalciferol supplementation as directed by primary care, and repeat fasting lipid panel in 6 months. No stress testing or invasive coronary angiography is indicated at this time."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p02_heme_01",
+      "patient_key": "pat_north_02",
+      "document_type": "lab_report",
+      "display_name": "synthetic_hematology_iron_panel_p02_2026_03.pdf",
+      "report_date": "2026-03-02",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "HEMATOLOGY REPORT - NORTHSIDE GENERAL HOSPITAL\nPatient: Liam O'Connor | MRN: SYNTH-MRN-1002 | Report Date: 2026-03-02\n\n## Iron Studies Table\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Ferritin | 215 | ng/mL | 30-400 | 2026-03-02 | Normal |\n| Serum Iron | 95 | ug/dL | 60-170 | 2026-03-02 | Normal |\n| Vitamin D 25-OH | 41 | ng/mL | 30-100 | 2026-03-02 | Normal |"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_glucose_prev_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "synthetic_glucose_dec_2025.pdf",
+      "report_date": "2025-12-10",
+      "created_at": "2026-01-15T10:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT CHEMISTRY PANEL - NORTHSIDE GENERAL HOSPITAL\nPatient: Ava Patel | Collection Date: 2025-12-10\n\n## Glucose Results\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Fasting Glucose | 118 | mg/dL | 70-99 | 2025-12-10 | High |"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_glucose_mid_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "synthetic_glucose_feb_2026.pdf",
+      "report_date": "2026-02-12",
+      "created_at": "2026-02-13T09:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT CHEMISTRY PANEL - NORTHSIDE GENERAL HOSPITAL\nPatient: Ava Patel | Collection Date: 2026-02-12\n\n## Glucose Results\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Fasting Glucose | 132 | mg/dL | 70-99 | 2026-02-12 | High |"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_med_conflict_rx_01",
+      "patient_key": "pat_north_01",
+      "document_type": "prescription",
+      "display_name": "synthetic_lisinopril_rx_2026_03.pdf",
+      "report_date": "2026-03-10",
+      "created_at": "2026-03-11T08:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "OUTPATIENT PRESCRIPTION RECORD\nPatient: Ava Patel | Prescription Date: 2026-03-10\n\n## Active Antihypertensive Regimen\nLisinopril 10 mg orally once daily. Start Date: 2026-03-10."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_med_conflict_note_01",
+      "patient_key": "pat_north_01",
+      "document_type": "progress_note",
+      "display_name": "synthetic_clinic_note_lisinopril_ocr.pdf",
+      "report_date": "2026-03-10",
+      "created_at": "2026-03-10T18:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "ocr",
+          "quality_warnings": [
+            "ocr_fallback_used"
+          ],
+          "text": "CLINIC PROGRESS NOTE (SCANNED)\nPatient: Ava Patel | Encounter Date: 2026-03-10\n\n## Medication Reconciliation Note\nPatient reports taking Lisinopril 20 mg orally once daily for hypertension."
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_troponin_orig_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "synthetic_troponin_initial_2026_03_12.pdf",
+      "report_date": "2026-03-12",
+      "created_at": "2026-03-12T12:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "STAT CARDIAC MARKER REPORT\nPatient: Ava Patel | Lab Date: 2026-03-12\n\n## Cardiac Biomarker Table\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Troponin I | 14 | ng/L | <19 | 2026-03-12 | Normal |"
+        }
+      ]
+    },
+    {
+      "doc_key": "doc_p01_troponin_amended_01",
+      "patient_key": "pat_north_01",
+      "document_type": "lab_report",
+      "display_name": "synthetic_troponin_amended_2026_03_12.pdf",
+      "report_date": "2026-03-12",
+      "created_at": "2026-03-13T09:00:00+00:00",
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "native_text",
+          "quality_warnings": [],
+          "text": "AMENDED REPORT - CORRECTED REPORT (STAT CARDIAC MARKER)\nPatient: Ava Patel | Lab Date: 2026-03-12\n\n## Cardiac Biomarker Table (Amended)\n| Test Name | Result Value | Unit | Reference Range | Date | Flag |\n| --- | --- | --- | --- | --- | --- |\n| Troponin I | 48 | ng/L | <19 | 2026-03-12 | Critical |"
+        }
+      ]
+    }
+  ]
+}

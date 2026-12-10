@@ -12,6 +12,7 @@ from app.ai.evaluation.schemas import (
     FactAssertion,
     MedicalCheckDetails,
 )
+from app.rag.context.contradictions import CONFLICT_DISCLOSURE_RE
 from app.rag.retrieval.planner import extract_search_terms
 from app.rag.validation.citation_resolver import VerifiedCitation
 from app.services.retrieval_service import RetrievalBundle
@@ -45,11 +46,6 @@ _MEASUREMENT_EXTRACT_RE = re.compile(
 
 _NEGATION_CUES_RE = re.compile(
     r"\b(no|not|none|denies|denied|negative|absent|without|discontinued|stopped|withheld|never|free of|ruled out)\b",
-    re.IGNORECASE,
-)
-
-_CONFLICT_DISCLOSURE_RE = re.compile(
-    r"\b(conflict|conflicting|discrepancy|discrepant|inconsistent|differ|differs|whereas|however|contradict)\b",
     re.IGNORECASE,
 )
 
@@ -365,6 +361,6 @@ def check_contradiction_handling(
         return None
     status_ok = actual_evidence_status == "conflicting_evidence"
     combined = " ".join([answer, *limitations])
-    disclosed = bool(_CONFLICT_DISCLOSURE_RE.search(combined))
+    disclosed = bool(CONFLICT_DISCLOSURE_RE.search(combined))
     both_sides_preserved = medical_checks.fact_recall >= 1.0
     return status_ok and disclosed and both_sides_preserved

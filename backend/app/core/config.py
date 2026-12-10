@@ -171,6 +171,15 @@ class Settings(BaseSettings):
     CHILD_CHUNK_MAX_CHARS: int = Field(default=420, ge=150, le=1200)
     CHILD_CHUNK_OVERLAP_CHARS: int = Field(default=60, ge=0, le=400)
 
+    # Temporal and contradiction-aware RAG (Task 21)
+    TEMPORAL_RETRIEVAL_ENABLED: bool = Field(default=True)
+    CONTRADICTION_DETECTION_ENABLED: bool = Field(default=True)
+    TEMPORAL_PRECEDENCE_MODE: Literal[
+        "neutral_preserve_both",
+        "structured_over_unstructured",
+        "newer_report_advisory",
+    ] = Field(default="neutral_preserve_both")
+
     @model_validator(mode="after")
     def validate_chunk_budget(self) -> "Settings":
         if self.CHUNK_OVERLAP_CHARS >= self.CHUNK_MAX_CHARS:

@@ -12,9 +12,20 @@ from app.ai.gateway.base import ModelGatewayProtocol
 from app.core.config import Settings
 from app.core.metrics import metrics_registry
 from app.guardrails.input.query_guard import validate_query_input
+from app.rag.context.contradictions import (
+    DetectedConflict,
+    PrecedenceMode,
+    detect_bundle_conflicts,
+    filter_relevant_conflicts,
+)
 from app.rag.context.parent_child import (
     PARENT_CHILD_RETRIEVER_VERSION,
     ParentChildRetriever,
+)
+from app.rag.context.temporal import (
+    analyze_temporal_query,
+    annotate_temporal_chunks,
+    select_and_order_temporal_chunks,
 )
 from app.rag.embeddings.adapter import EmbeddingAdapterProtocol
 from app.rag.indexing.chroma_store import VectorIndexProtocol
@@ -64,6 +75,8 @@ class RetrievalBundle:
     retrieval_mode: str = "hybrid"
     reranked: bool = False
     reranker_model_id: str | None = None
+    temporal_intent: str = "none"
+    detected_conflicts: tuple[DetectedConflict, ...] = ()
 
 
 class AuthorizedRetrievalService:
@@ -222,10 +235,36 @@ class AuthorizedRetrievalService:
             else (self.settings.PARENT_CHILD_RETRIEVAL_ENABLED if self.settings is not None else False)
         )
         use_reranker = effective_rerank and self.reranker is not None
-        fetch_k = (
-            min(25, max(top_k, self.settings.RERANKER_CANDIDATE_K if self.settings else 16))
-            if use_reranker
+        temporal_enabled = (
+            self.settings.TEMPORAL_RETRIEVAL_ENABLED
+            if self.settings is not None
+            else True
+        )
+        contradiction_enabled = (
+            self.settings.CONTRADICTION_DETECTION_ENABLED
+            if self.settings is not None
+            else True
+        )
+        precedence_mode: PrecedenceMode = (
+            self.settings.TEMPORAL_PRECEDENCE_MODE
+            if self.settings is not None
+            else "neutral_preserve_both"
+        )
+        temporal_query_text = (
+            validated.normalized_question
+            if effective_strategy == "original_only"
+            else rewritten_text
+        )
+        temporal_analysis = analyze_temporal_query(temporal_query_text)
+        base_fetch_k = (
+            max(top_k, 16)
+            if (temporal_enabled and temporal_analysis.intent != "none")
             else top_k
+        )
+        fetch_k = (
+            min(25, max(base_fetch_k, self.settings.RERANKER_CANDIDATE_K if self.settings else 16))
+            if use_reranker
+            else min(25, base_fetch_k)
         )
 
         def _run_retriever_for_plan(target_plan: QueryPlan, k_limit: int) -> HybridRetrievalResult:
@@ -264,7 +303,18 @@ class AuthorizedRetrievalService:
             )
 
         warnings = list(hybrid_res.warnings)
-        final_chunks = hybrid_res.chunks
+        final_chunks = annotate_temporal_chunks(
+            chunks=hybrid_res.chunks,
+            structured_records=structured_records,
+        )
+        if temporal_enabled and temporal_analysis.intent != "none":
+            final_chunks = select_and_order_temporal_chunks(
+                chunks=final_chunks,
+                query_analysis=temporal_analysis,
+                question=temporal_query_text,
+                top_k=max(top_k, len(final_chunks)) if use_reranker else top_k,
+            )
+
         reranked = False
         reranker_model_id: str | None = None
         if use_reranker and self.reranker is not None:
@@ -275,13 +325,27 @@ class AuthorizedRetrievalService:
             )
             final_chunks, rerank_warnings, reranked = rerank_evidence_chunks(
                 query=rerank_query,
-                chunks=hybrid_res.chunks,
+                chunks=final_chunks,
                 reranker=self.reranker,
                 top_k=top_k,
             )
             warnings.extend(rerank_warnings)
             if reranked:
                 reranker_model_id = self.reranker.metadata.model_id
+
+        relevant_conflicts: tuple[DetectedConflict, ...] = ()
+        if contradiction_enabled and final_chunks:
+            all_conflicts = detect_bundle_conflicts(
+                chunks=final_chunks,
+                structured_records=structured_records,
+                precedence_mode=precedence_mode,
+            )
+            relevant_conflicts = filter_relevant_conflicts(
+                conflicts=all_conflicts,
+                question=validated.normalized_question,
+            )
+            if relevant_conflicts:
+                warnings.append("conflicting_evidence_detected")
 
         if not structured_records and not final_chunks:
             warnings.append("no_matching_evidence_found")
@@ -323,4 +387,6 @@ class AuthorizedRetrievalService:
             retrieval_mode=effective_retrieval_mode,
             reranked=reranked,
             reranker_model_id=reranker_model_id,
+            temporal_intent=temporal_analysis.intent if temporal_enabled else "none",
+            detected_conflicts=relevant_conflicts,
         )

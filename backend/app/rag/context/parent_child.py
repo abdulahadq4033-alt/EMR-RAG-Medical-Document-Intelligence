@@ -361,6 +361,19 @@ class ParentChildRetriever:
             q_warnings = tuple(str(w) for w in (meta.get("quality_warnings") or ()))
             report_date = str(meta["report_date"]) if meta.get("report_date") else None
             entities = tuple(str(e) for e in (meta.get("medical_entities") or ()))
+            doc_created = document.created_at.date().isoformat() if document.created_at else None
+            enc_date = str(meta["encounter_date"]) if meta.get("encounter_date") else None
+            meas_date = str(meta["measurement_date"]) if meta.get("measurement_date") else None
+            med_start = (
+                str(meta["medication_start_date"])
+                if meta.get("medication_start_date")
+                else None
+            )
+            med_end = (
+                str(meta["medication_end_date"])
+                if meta.get("medication_end_date")
+                else None
+            )
             parent_results.append(
                 RetrievedEvidenceChunk(
                     chunk_id=chunk.id,
@@ -385,6 +398,11 @@ class ParentChildRetriever:
                     quality_warnings=q_warnings,
                     report_date=report_date,
                     medical_entities=entities,
+                    document_created_at=doc_created,
+                    encounter_date=enc_date,
+                    measurement_date=meas_date,
+                    medication_start_date=med_start,
+                    medication_end_date=med_end,
                 )
             )
 

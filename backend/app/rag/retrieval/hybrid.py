@@ -51,6 +51,11 @@ class RetrievedEvidenceChunk:
     rerank_score: float | None = None
     report_date: str | None = None
     medical_entities: tuple[str, ...] = ()
+    document_created_at: str | None = None
+    encounter_date: str | None = None
+    measurement_date: str | None = None
+    medication_start_date: str | None = None
+    medication_end_date: str | None = None
 
 
 @dataclass(frozen=True)
@@ -270,6 +275,18 @@ class HybridRetriever:
             q_warnings = tuple(str(w) for w in (meta.get("quality_warnings") or ()))
             report_date = str(meta["report_date"]) if meta.get("report_date") else None
             entities = tuple(str(e) for e in (meta.get("medical_entities") or ()))
+            enc_date = str(meta["encounter_date"]) if meta.get("encounter_date") else None
+            meas_date = str(meta["measurement_date"]) if meta.get("measurement_date") else None
+            med_start = (
+                str(meta["medication_start_date"])
+                if meta.get("medication_start_date")
+                else None
+            )
+            med_end = (
+                str(meta["medication_end_date"])
+                if meta.get("medication_end_date")
+                else None
+            )
             rrf = compute_rrf_score(ranks_by_id[chunk_id], k=self.rrf_k)
             merged.append(
                 RetrievedEvidenceChunk(
@@ -295,6 +312,10 @@ class HybridRetriever:
                     quality_warnings=q_warnings,
                     report_date=report_date,
                     medical_entities=entities,
+                    encounter_date=enc_date,
+                    measurement_date=meas_date,
+                    medication_start_date=med_start,
+                    medication_end_date=med_end,
                 )
             )
 

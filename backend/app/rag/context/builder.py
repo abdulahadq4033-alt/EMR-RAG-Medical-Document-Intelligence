@@ -74,6 +74,11 @@ def assemble_rag_context(
             )
 
         report_date = getattr(chunk, "report_date", None) or ""
+        doc_created = getattr(chunk, "document_created_at", None) or ""
+        encounter_date = getattr(chunk, "encounter_date", None) or ""
+        measurement_date = getattr(chunk, "measurement_date", None) or ""
+        med_start = getattr(chunk, "medication_start_date", None) or ""
+        med_end = getattr(chunk, "medication_end_date", None) or ""
         entities_str = ",".join(getattr(chunk, "medical_entities", ()) or ())
         entry = (
             f'<document_chunk chunk_id="{chunk.chunk_id}" '
@@ -82,6 +87,11 @@ def assemble_rag_context(
             f'document_type="{chunk.document_type}" '
             f'pages="{pages_str}" '
             f'report_date="{report_date}" '
+            f'document_created_at="{doc_created}" '
+            f'encounter_date="{encounter_date}" '
+            f'measurement_date="{measurement_date}" '
+            f'med_start_date="{med_start}" '
+            f'med_end_date="{med_end}" '
             f'entities="{entities_str}" '
             f'extraction_methods="{methods_str}" '
             f'quality_warnings="{warnings_str}" '
@@ -95,6 +105,21 @@ def assemble_rag_context(
         sections.append(entry)
         used_chars += len(entry) + 1
         included_chunks.append(str(chunk.chunk_id))
+
+    for conflict in getattr(bundle, "detected_conflicts", ()) or ():
+        limitations.append(f"{conflict.summary}. {conflict.advisory_note}")
+        conflict_entry = (
+            f'<detected_conflict type="{conflict.conflict_type}" '
+            f'subject="{conflict.subject}" '
+            f'precedence_mode="{conflict.precedence_mode}" '
+            f'precedence_status="{conflict.precedence_status}">\n'
+            f"{conflict.summary}\n"
+            f"Note: {conflict.advisory_note}\n"
+            "</detected_conflict>"
+        )
+        if used_chars + len(conflict_entry) + 1 <= max_context_chars:
+            sections.append(conflict_entry)
+            used_chars += len(conflict_entry) + 1
 
     if truncated:
         limitations.append(

@@ -26,6 +26,8 @@ from app.models.document import (
     DocumentVersion,
 )
 from app.processing.chunking.chunker import PageTextInput, StructureAwareChunker
+from app.rag.context.contradictions import detect_bundle_conflicts, filter_relevant_conflicts
+from app.rag.context.temporal import analyze_temporal_query, annotate_temporal_chunks
 from app.rag.embeddings.adapter import EmbeddingAdapterProtocol
 from app.rag.indexing.chroma_store import ChromaVectorIndex
 from app.rag.retrieval.hybrid import RETRIEVER_VERSION, RetrievedEvidenceChunk
@@ -408,6 +410,9 @@ def build_eval_workspace(
         doc_ids_by_key[d_spec.doc_key] = did
         doc_key_by_id[did] = d_spec.doc_key
 
+        doc_created_at = now
+        if d_spec.created_at:
+            doc_created_at = datetime.fromisoformat(d_spec.created_at.replace("Z", "+00:00"))
         doc_obj = Document(
             id=did,
             hospital_id=hid,
@@ -416,7 +421,7 @@ def build_eval_workspace(
             display_name=d_spec.display_name,
             status="active",
             created_by=uploader_id,
-            created_at=now,
+            created_at=doc_created_at,
         )
         ver_obj = DocumentVersion(
             id=vid,
@@ -497,6 +502,7 @@ def build_eval_workspace(
                     "document_type": d_spec.document_type,
                     "parent_document_id": str(did),
                     "document_version_id": str(vid),
+                    **({"report_date": d_spec.report_date} if d_spec.report_date and "report_date" not in sc.metadata else {}),
                 },
                 page_links=links,
             )
@@ -623,8 +629,24 @@ def build_oracle_retrieval_bundle(
                 retrieval_sources=("oracle",),
                 extraction_methods=tuple(str(m) for m in (meta.get("extraction_methods") or ("native_text",))),
                 quality_warnings=tuple(str(w) for w in (meta.get("quality_warnings") or ())),
+                report_date=str(meta["report_date"]) if meta.get("report_date") else None,
+                medical_entities=tuple(str(e) for e in (meta.get("medical_entities") or ())),
             )
         )
+
+    annotated_items = annotate_temporal_chunks(
+        chunks=evidence_items,
+        structured_records=structured_records,
+    )
+    all_conflicts = detect_bundle_conflicts(
+        chunks=annotated_items,
+        structured_records=structured_records,
+    )
+    relevant_conflicts = filter_relevant_conflicts(
+        conflicts=all_conflicts,
+        question=case.query,
+    )
+    t_analysis = analyze_temporal_query(case.query)
 
     return RetrievalBundle(
         hospital_id=hid,
@@ -632,7 +654,9 @@ def build_oracle_retrieval_bundle(
         plan=plan,
         retriever_version=f"{RETRIEVER_VERSION}:oracle",
         structured_records=structured_records,
-        evidence_chunks=tuple(evidence_items),
+        evidence_chunks=annotated_items,
         warnings=(),
         retrieval_ms=0.0,
+        temporal_intent=t_analysis.intent,
+        detected_conflicts=relevant_conflicts,
     )

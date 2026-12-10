@@ -5,6 +5,10 @@ import json
 import re
 from uuid import UUID
 
+from app.rag.context.contradictions import (
+    CONFLICT_DISCLOSURE_RE,
+    filter_relevant_conflicts,
+)
 from app.rag.generation.schemas import (
     DraftGenerationOutput,
     DraftStructuredReference,
@@ -187,6 +191,27 @@ def validate_generated_output(
     final_evidence_status: EvidenceStatus = draft.evidence_status
     if citation_report.rejected_count > 0 and final_evidence_status == "answered":
         final_evidence_status = "partial_evidence"
+
+    # Task 21: Ensure detected conflicts relevant to the answer are never silently resolved
+    bundle_conflicts = getattr(bundle, "detected_conflicts", ()) or ()
+    relevant_conflicts = filter_relevant_conflicts(
+        conflicts=bundle_conflicts,
+        question=bundle.plan.normalized_question,
+        answer=draft.answer,
+    )
+    if relevant_conflicts and final_evidence_status != "insufficient_evidence":
+        model_text = " ".join([draft.answer, *draft.limitations])
+        has_disclosure = bool(CONFLICT_DISCLOSURE_RE.search(model_text))
+        all_values_preserved = all(
+            sum(1 for cl in c.claims if cl.value.lower() in model_text.lower()) >= 2
+            for c in relevant_conflicts
+        )
+        if final_evidence_status != "conflicting_evidence" or not has_disclosure or not all_values_preserved:
+            if not all_values_preserved or not has_disclosure:
+                flags.append("UNRESOLVED_CONTRADICTION_DETECTED")
+            final_evidence_status = "conflicting_evidence"
+            for conflict in relevant_conflicts:
+                limitations.append(f"{conflict.summary}. {conflict.advisory_note}")
 
     final_status = (
         "abstained"
