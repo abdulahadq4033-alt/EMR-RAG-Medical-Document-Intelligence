@@ -8,6 +8,10 @@ from sqlalchemy.orm import Session
 from app.models.clinical import Patient
 
 
+def _escape_like_term(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 class PatientRepository:
     """Persistence helpers strictly scoped by hospital_id."""
 
@@ -42,12 +46,12 @@ class PatientRepository:
     ) -> tuple[list[Patient], int]:
         base = select(Patient).where(Patient.hospital_id == hospital_id)
         if search:
-            pattern = f"%{search}%"
+            pattern = f"%{_escape_like_term(search)}%"
             base = base.where(
                 or_(
-                    Patient.medical_record_number.ilike(pattern),
-                    Patient.first_name.ilike(pattern),
-                    Patient.last_name.ilike(pattern),
+                    Patient.medical_record_number.ilike(pattern, escape="\\"),
+                    Patient.first_name.ilike(pattern, escape="\\"),
+                    Patient.last_name.ilike(pattern, escape="\\"),
                 )
             )
         total = self.db.execute(

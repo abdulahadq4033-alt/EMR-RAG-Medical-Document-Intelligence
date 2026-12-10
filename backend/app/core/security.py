@@ -85,7 +85,12 @@ def _b64url_decode(segment: str) -> bytes:
 def _require_jwt_secret(settings: Settings) -> bytes:
     if settings.JWT_SECRET_KEY is None or not settings.JWT_SECRET_KEY.get_secret_value():
         raise ValueError("JWT_SECRET_KEY is not configured.")
-    return settings.JWT_SECRET_KEY.get_secret_value().encode("utf-8")
+    raw = settings.JWT_SECRET_KEY.get_secret_value()
+    if len(raw.encode("utf-8")) < 32:
+        raise ValueError("JWT_SECRET_KEY must be at least 32 bytes.")
+    if settings.APP_ENV.lower() != "test" and raw.strip().upper().startswith("CHANGE_ME"):
+        raise ValueError("JWT_SECRET_KEY must not use a placeholder CHANGE_ME value.")
+    return raw.encode("utf-8")
 
 
 def create_access_token(
@@ -123,12 +128,19 @@ def create_access_token(
 def decode_access_token(token: str, settings: Settings) -> TokenClaims:
     """Verify HS256 signature and expiration, returning typed claims."""
     secret = _require_jwt_secret(settings)
+    if not isinstance(token, str) or not token:
+        raise TokenValidationError("Malformed JWT structure")
+
     parts = token.split(".")
     if len(parts) != 3:
         raise TokenValidationError("Malformed JWT structure")
 
     header_b64, payload_b64, sig_b64 = parts
-    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    try:
+        signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise TokenValidationError("Non-ASCII characters in JWT") from exc
+
     expected_sig = hmac.new(secret, signing_input, hashlib.sha256).digest()
     provided_sig = _b64url_decode(sig_b64)
     if not hmac.compare_digest(expected_sig, provided_sig):
@@ -137,14 +149,21 @@ def decode_access_token(token: str, settings: Settings) -> TokenClaims:
     try:
         header = json.loads(_b64url_decode(header_b64))
         payload = json.loads(_b64url_decode(payload_b64))
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise TokenValidationError("Invalid JSON in token") from exc
+
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        raise TokenValidationError("Malformed JWT object")
 
     if header.get("alg") != "HS256":
         raise TokenValidationError("Unsupported JWT algorithm")
 
     exp = payload.get("exp")
-    if not isinstance(exp, int) or exp < int(datetime.now(timezone.utc).timestamp()):
+    if (
+        isinstance(exp, bool)
+        or not isinstance(exp, int)
+        or exp <= int(datetime.now(timezone.utc).timestamp())
+    ):
         raise TokenValidationError("Token has expired")
 
     try:

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.core.logging import request_id_ctx
 from app.guardrails.document.validator import validate_pdf_upload
 from app.models.document import (
     Document,
@@ -32,10 +33,16 @@ logger = logging.getLogger(__name__)
 def _default_enqueue_ingestion(hospital_id: UUID, job_id: UUID) -> None:
     from app.workers.celery_app import celery_app
 
+    req_id = request_id_ctx.get()
+    send_kwargs: dict[str, object] = {
+        "args": (str(hospital_id), str(job_id)),
+        "retry": False,
+    }
+    if req_id:
+        send_kwargs["headers"] = {"X-Request-ID": req_id}
     celery_app.send_task(
         "app.workers.tasks.ingest_document_version",
-        args=(str(hospital_id), str(job_id)),
-        retry=False,
+        **send_kwargs,
     )
 
 

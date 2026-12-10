@@ -1,11 +1,13 @@
 """Authorized retrieval orchestration (authorize before retrieval, no generation)."""
 
 from dataclasses import dataclass
+import logging
 import time
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.metrics import metrics_registry
 from app.guardrails.input.query_guard import validate_query_input
 from app.rag.embeddings.adapter import EmbeddingAdapterProtocol
 from app.rag.indexing.chroma_store import VectorIndexProtocol
@@ -20,6 +22,9 @@ from app.rag.retrieval.structured import (
     StructuredRetriever,
 )
 from app.services.vector_index_service import VectorIndexService
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -112,6 +117,19 @@ class AuthorizedRetrievalService:
             warnings.append("no_matching_evidence_found")
 
         duration_ms = round((time.perf_counter() - started) * 1000, 2)
+        unique_warnings = tuple(dict.fromkeys(warnings))
+        metrics_registry.record_rag_retrieval(outcome="success", duration_ms=duration_ms)
+        logger.info(
+            "Patient-scoped RAG retrieval completed",
+            extra={
+                "hospital_id": str(hospital_id),
+                "task_type": plan.task_type,
+                "chunk_count": len(hybrid_res.chunks),
+                "structured_record_count": len(structured_records),
+                "warnings": list(unique_warnings),
+                "duration_ms": duration_ms,
+            },
+        )
         return RetrievalBundle(
             hospital_id=hospital_id,
             patient_id=patient_id,
@@ -119,6 +137,6 @@ class AuthorizedRetrievalService:
             retriever_version=RETRIEVER_VERSION,
             structured_records=structured_records,
             evidence_chunks=hybrid_res.chunks,
-            warnings=tuple(dict.fromkeys(warnings)),
+            warnings=unique_warnings,
             retrieval_ms=duration_ms,
         )

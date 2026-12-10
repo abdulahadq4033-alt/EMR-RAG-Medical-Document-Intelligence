@@ -33,6 +33,28 @@ class Settings(BaseSettings):
     )
     JWT_SECRET_KEY: Optional[SecretStr] = Field(default=None)
     JWT_EXPIRE_MINUTES: int = Field(default=60, ge=1, le=1440)
+    LOGIN_RATE_LIMIT_MAX_ATTEMPTS: int = Field(default=10, ge=1, le=1000)
+    LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1, le=3600)
+    HEALTH_CHECK_TIMEOUT_SECONDS: float = Field(default=2.0, ge=0.2, le=15.0)
+
+    @field_validator("CORS_ORIGINS")
+    @classmethod
+    def validate_cors_origins(cls, value: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for origin in value:
+            trimmed = origin.strip().rstrip("/")
+            if not trimmed:
+                continue
+            if trimmed == "*":
+                raise ValueError(
+                    "Wildcard '*' is not permitted in CORS_ORIGINS; specify explicit origins."
+                )
+            if not (trimmed.startswith("http://") or trimmed.startswith("https://")):
+                raise ValueError(
+                    f"Invalid CORS origin {origin!r}; must start with http:// or https://."
+                )
+            cleaned.append(trimmed)
+        return cleaned
 
     @field_validator("LOG_LEVEL")
     @classmethod

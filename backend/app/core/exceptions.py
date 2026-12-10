@@ -1,5 +1,6 @@
 """Application exceptions and consistent API error envelope builders."""
 
+import logging
 from typing import Any
 
 from fastapi import Request, status
@@ -8,6 +9,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import request_id_ctx
+
+logger = logging.getLogger(__name__)
 
 
 class AppError(Exception):
@@ -69,6 +72,28 @@ def _http_status_to_code(status_code: int) -> str:
 
 async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     request_id = _resolve_request_id(request)
+    if exc.status_code >= 500:
+        logger.error(
+            "Application dependency or server error",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": exc.status_code,
+                "error_code": exc.code,
+            },
+        )
+    elif exc.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN):
+        logger.warning(
+            "Authorization or authentication rejection",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": exc.status_code,
+                "error_code": exc.code,
+            },
+        )
     return JSONResponse(
         status_code=exc.status_code,
         content=build_error_payload(
@@ -77,7 +102,13 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
             request_id=request_id,
             details=exc.details,
         ),
-        headers={"X-Request-ID": request_id},
+        headers={
+            "X-Request-ID": request_id,
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+        },
     )
 
 
@@ -93,7 +124,13 @@ async def http_exception_handler(
             message=message,
             request_id=request_id,
         ),
-        headers={"X-Request-ID": request_id},
+        headers={
+            "X-Request-ID": request_id,
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+        },
     )
 
 
@@ -117,12 +154,28 @@ async def validation_exception_handler(
             request_id=request_id,
             details=details,
         ),
-        headers={"X-Request-ID": request_id},
+        headers={
+            "X-Request-ID": request_id,
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+        },
     )
 
 
-async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     request_id = _resolve_request_id(request)
+    logger.error(
+        "Unhandled application exception",
+        extra={
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "error_type": exc.__class__.__name__,
+        },
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content=build_error_payload(
@@ -130,5 +183,11 @@ async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSON
             message="An unexpected error occurred.",
             request_id=request_id,
         ),
-        headers={"X-Request-ID": request_id},
+        headers={
+            "X-Request-ID": request_id,
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+        },
     )

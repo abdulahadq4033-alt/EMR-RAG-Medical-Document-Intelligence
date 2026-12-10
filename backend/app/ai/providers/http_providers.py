@@ -1,6 +1,7 @@
 """HTTP adapters for Ollama and OpenAI-compatible local model runtimes."""
 
 import json
+import logging
 import time
 
 import httpx
@@ -16,6 +17,9 @@ from app.ai.gateway.base import (
     resolve_model_verification,
 )
 from app.core.config import Settings
+from app.core.metrics import metrics_registry
+
+logger = logging.getLogger(__name__)
 
 
 def _parse_json_object(raw_text: str) -> dict[str, object]:
@@ -118,18 +122,62 @@ class OllamaModelGateway:
             resp = self._request("POST", "/api/chat", timeout=timeout, json_body=payload)
             resp.raise_for_status()
         except httpx.TimeoutException as exc:
+            latency_ms = round((time.perf_counter() - started) * 1000, 2)
+            metrics_registry.record_gateway_call(provider="ollama", outcome="timeout")
+            logger.warning(
+                "Model gateway request timed out",
+                extra={
+                    "provider": "ollama",
+                    "model_id": self._metadata.model_id,
+                    "timeout_seconds": timeout,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelTimeoutError("Model generation timed out.") from exc
         except httpx.HTTPError as exc:
+            latency_ms = round((time.perf_counter() - started) * 1000, 2)
+            metrics_registry.record_gateway_call(provider="ollama", outcome="unavailable")
+            logger.error(
+                "Model gateway runtime unavailable",
+                extra={
+                    "provider": "ollama",
+                    "model_id": self._metadata.model_id,
+                    "error_type": exc.__class__.__name__,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelUnavailableError("Model runtime is unavailable.") from exc
 
         latency_ms = round((time.perf_counter() - started) * 1000, 2)
         try:
             data = resp.json()
             raw_text = str(((data.get("message") or {}).get("content")) or "")
+            structured = _parse_json_object(raw_text)
+        except ModelInvalidOutputError:
+            metrics_registry.record_gateway_call(provider="ollama", outcome="invalid_output")
+            logger.warning(
+                "Model gateway returned non-JSON or invalid structured output",
+                extra={
+                    "provider": "ollama",
+                    "model_id": self._metadata.model_id,
+                    "latency_ms": latency_ms,
+                },
+            )
+            raise
         except Exception as exc:
+            metrics_registry.record_gateway_call(provider="ollama", outcome="invalid_output")
+            logger.warning(
+                "Malformed response envelope from Ollama",
+                extra={
+                    "provider": "ollama",
+                    "model_id": self._metadata.model_id,
+                    "error_type": exc.__class__.__name__,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelInvalidOutputError("Malformed response envelope from Ollama.") from exc
 
-        structured = _parse_json_object(raw_text)
+        metrics_registry.record_gateway_call(provider="ollama", outcome="success")
         return GenerationResponse(
             raw_text=raw_text,
             structured_payload=structured,
@@ -236,20 +284,74 @@ class OpenAICompatibleGateway:
             )
             resp.raise_for_status()
         except httpx.TimeoutException as exc:
+            latency_ms = round((time.perf_counter() - started) * 1000, 2)
+            metrics_registry.record_gateway_call(
+                provider="openai_compatible", outcome="timeout"
+            )
+            logger.warning(
+                "Model gateway request timed out",
+                extra={
+                    "provider": "openai_compatible",
+                    "model_id": self._metadata.model_id,
+                    "timeout_seconds": timeout,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelTimeoutError("Model generation timed out.") from exc
         except httpx.HTTPError as exc:
+            latency_ms = round((time.perf_counter() - started) * 1000, 2)
+            metrics_registry.record_gateway_call(
+                provider="openai_compatible", outcome="unavailable"
+            )
+            logger.error(
+                "Model gateway runtime unavailable",
+                extra={
+                    "provider": "openai_compatible",
+                    "model_id": self._metadata.model_id,
+                    "error_type": exc.__class__.__name__,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelUnavailableError("Model runtime is unavailable.") from exc
 
         latency_ms = round((time.perf_counter() - started) * 1000, 2)
         try:
             data = resp.json()
             raw_text = str(data["choices"][0]["message"]["content"])
+            structured = _parse_json_object(raw_text)
+        except ModelInvalidOutputError:
+            metrics_registry.record_gateway_call(
+                provider="openai_compatible", outcome="invalid_output"
+            )
+            logger.warning(
+                "Model gateway returned invalid JSON output",
+                extra={
+                    "provider": "openai_compatible",
+                    "model_id": self._metadata.model_id,
+                    "latency_ms": latency_ms,
+                },
+            )
+            raise
         except Exception as exc:
+            metrics_registry.record_gateway_call(
+                provider="openai_compatible", outcome="invalid_output"
+            )
+            logger.warning(
+                "Malformed response envelope from OpenAI-compatible runtime",
+                extra={
+                    "provider": "openai_compatible",
+                    "model_id": self._metadata.model_id,
+                    "error_type": exc.__class__.__name__,
+                    "latency_ms": latency_ms,
+                },
+            )
             raise ModelInvalidOutputError(
                 "Malformed response envelope from OpenAI-compatible runtime."
             ) from exc
 
-        structured = _parse_json_object(raw_text)
+        metrics_registry.record_gateway_call(
+            provider="openai_compatible", outcome="success"
+        )
         return GenerationResponse(
             raw_text=raw_text,
             structured_payload=structured,

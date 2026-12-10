@@ -1,6 +1,7 @@
 """Private object storage abstraction and MinIO implementation."""
 
 from io import BytesIO
+import logging
 from typing import Protocol
 from uuid import UUID, uuid4
 
@@ -8,6 +9,8 @@ from minio import Minio
 from minio.error import S3Error
 
 from app.core.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class ObjectStorageError(RuntimeError):
@@ -115,8 +118,11 @@ class MinioObjectStorage:
     def delete_object(self, *, object_key: str) -> None:
         try:
             self._client.remove_object(bucket_name=self._bucket, object_name=object_key)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning(
+                "Failed to remove object during cleanup",
+                extra={"error_type": exc.__class__.__name__},
+            )
 
     def health_check(self) -> bool:
         try:

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from decimal import Decimal
 import hashlib
+import logging
+import time
 from uuid import UUID, uuid4
 
 from fastapi import status
@@ -23,6 +25,9 @@ from app.ai.prompts.grounded_emr import (
 )
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.core.metrics import metrics_registry
+
+logger = logging.getLogger(__name__)
 from app.guardrails.output.validator import validate_generated_output
 from app.models.rag import AiCitation, AiQuery, AiResponse, RetrievalRun
 from app.rag.context.builder import assemble_rag_context
@@ -187,6 +192,7 @@ class GroundedGenerationService:
             response_schema=DraftGenerationOutput.model_json_schema(),
         )
 
+        gen_started = time.perf_counter()
         try:
             gen_response = self.model_gateway.generate(gen_request)
             draft = validate_draft_generation_output(
@@ -195,6 +201,24 @@ class GroundedGenerationService:
                 else gen_response.raw_text
             )
         except (ModelTimeoutError, ModelUnavailableError) as exc:
+            gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
+            metrics_registry.record_rag_generation(
+                provider=meta.provider,
+                status="failed",
+                evidence_status="insufficient_evidence",
+                duration_ms=gen_duration_ms,
+            )
+            logger.error(
+                "Grounded generation failed due to model runtime timeout or outage",
+                extra={
+                    "hospital_id": str(hospital_id),
+                    "query_id": str(query_id),
+                    "provider": meta.provider,
+                    "model_id": meta.model_id,
+                    "error_type": exc.__class__.__name__,
+                    "duration_ms": gen_duration_ms,
+                },
+            )
             fail_resp = AiResponse(
                 id=uuid4(),
                 hospital_id=hospital_id,
@@ -216,6 +240,23 @@ class GroundedGenerationService:
                 message="The language model runtime is currently unavailable or timed out.",
             ) from exc
         except ModelInvalidOutputError:
+            gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
+            metrics_registry.record_rag_generation(
+                provider=meta.provider,
+                status="abstained",
+                evidence_status="insufficient_evidence",
+                duration_ms=gen_duration_ms,
+            )
+            logger.warning(
+                "Grounded generation abstained due to invalid model output schema",
+                extra={
+                    "hospital_id": str(hospital_id),
+                    "query_id": str(query_id),
+                    "provider": meta.provider,
+                    "model_id": meta.model_id,
+                    "duration_ms": gen_duration_ms,
+                },
+            )
             abstain_limits = list(context.inherited_limitations) + [
                 "Model output failed strict structured schema validation; unvalidated output was withheld."
             ]
@@ -326,6 +367,27 @@ class GroundedGenerationService:
             )
 
         self.db.commit()
+        gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
+        metrics_registry.record_rag_generation(
+            provider=meta.provider,
+            status=guardrail_res.status,
+            evidence_status=guardrail_res.evidence_status,
+            duration_ms=gen_duration_ms,
+        )
+        logger.info(
+            "Grounded generation completed",
+            extra={
+                "hospital_id": str(hospital_id),
+                "query_id": str(query_id),
+                "provider": meta.provider,
+                "model_id": meta.model_id,
+                "generation_status": guardrail_res.status,
+                "evidence_status": guardrail_res.evidence_status,
+                "verified_citation_count": len(guardrail_res.verified_citations),
+                "guardrail_flags": guardrail_res.guardrail_flags,
+                "duration_ms": gen_duration_ms,
+            },
+        )
         return QueryExecutionResult(
             query_id=query_id,
             response_id=ai_resp.id,

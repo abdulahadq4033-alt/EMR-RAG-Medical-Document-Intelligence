@@ -59,7 +59,7 @@ A model runtime outage should not necessarily make patient CRUD unready, but RAG
 
 ## 5. Volumes and backup
 
-Persist PostgreSQL data, MinIO objects and any required Chroma data. Back up PostgreSQL and MinIO. Document restore steps and test them. Chroma can be rebuilt from canonical chunks, but record collection/model versions for deterministic rebuilds.
+Persist PostgreSQL data, MinIO objects and any required Chroma data. Back up PostgreSQL and MinIO. Document restore steps and test them. Chroma can be rebuilt from canonical chunks, but record collection/model versions for deterministic rebuilds. See [BACKUP_AND_RECOVERY.md](operations/BACKUP_AND_RECOVERY.md) for verified backup, restore, and ChromaDB rebuild procedures.
 
 ## 6. Resource constraints
 

@@ -20,9 +20,18 @@ from app.core.exceptions import (
     validation_exception_handler,
 )
 from app.core.logging import configure_logging, request_id_ctx
+from app.core.metrics import metrics_registry
 
 logger = logging.getLogger(__name__)
 _VALID_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def _resolve_route_label(request: Request) -> str:
+    route_obj = request.scope.get("route")
+    route_path = getattr(route_obj, "path", None)
+    if isinstance(route_path, str) and route_path:
+        return route_path
+    return "unmatched"
 
 
 def _resolve_incoming_request_id(raw_value: str | None) -> str:
@@ -52,10 +61,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_credentials=False,
             allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
             allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+            expose_headers=["X-Request-ID"],
         )
 
     @application.middleware("http")
-    async def correlation_id_middleware(request: Request, call_next):
+    async def security_and_correlation_middleware(request: Request, call_next):
         request_id = _resolve_incoming_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = request_id
         token = request_id_ctx.set(request_id)
@@ -64,6 +74,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response = await call_next(request)
             duration_ms = round((time.perf_counter() - started) * 1000, 2)
             response.headers["X-Request-ID"] = request_id
+            response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault("Referrer-Policy", "no-referrer")
+            if request.url.path.startswith(cfg.API_V1_PREFIX):
+                response.headers.setdefault("Cache-Control", "no-store")
+            metrics_registry.record_http_request(
+                method=request.method,
+                route=_resolve_route_label(request),
+                status_code=response.status_code,
+                duration_ms=duration_ms,
+            )
             logger.info(
                 "Request completed",
                 extra={
@@ -76,6 +97,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return response
         except Exception:
             duration_ms = round((time.perf_counter() - started) * 1000, 2)
+            metrics_registry.record_http_request(
+                method=request.method,
+                route=_resolve_route_label(request),
+                status_code=500,
+                duration_ms=duration_ms,
+            )
             logger.exception(
                 "Unhandled request error",
                 extra={

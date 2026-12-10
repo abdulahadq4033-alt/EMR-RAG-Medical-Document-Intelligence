@@ -12,6 +12,10 @@ from typing import Protocol
 from PIL import Image
 import pytesseract
 
+# Guard against image decompression bombs during OCR rendering
+if Image.MAX_IMAGE_PIXELS is None or Image.MAX_IMAGE_PIXELS > 50_000_000:
+    Image.MAX_IMAGE_PIXELS = 50_000_000
+
 _WINDOWS_DEFAULT_TESSERACT_PATHS = (
     r"C:\Program Files\Tesseract-OCR\tesseract.exe",
     r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",

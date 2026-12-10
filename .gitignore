@@ -228,6 +228,7 @@ __marimo__/
 .agents/mcp_config.json
 backups/
 data/chroma/
+**/data/chroma/
 *.dump
 *.sql.bak
 

@@ -247,15 +247,17 @@ def stream_document_version_content(
     service: DocumentService = Depends(get_document_service),
 ) -> Response:
     """Stream authorized PDF bytes inline for browser preview without exposing object_key."""
-    content, mime_type = service.get_version_pdf_bytes(
+    content, _mime_type = service.get_version_pdf_bytes(
         hospital_id=principal.hospital_id, version_id=version_id
     )
     return Response(
         content=content,
-        media_type=mime_type or "application/pdf",
+        media_type="application/pdf",
         headers={
             "Content-Disposition": "inline",
             "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox",
             "Cache-Control": "no-store",
+            "Pragma": "no-cache",
         },
     )
