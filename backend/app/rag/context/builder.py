@@ -1,9 +1,15 @@
 """Assemble bounded, provenance-preserving prompt context from RetrievalBundle."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 import json
+from typing import TYPE_CHECKING
 
-from app.services.retrieval_service import RetrievalBundle
+from app.rag.context.table_parser import validate_table_row_completeness
+
+if TYPE_CHECKING:
+    from app.services.retrieval_service import RetrievalBundle
 
 
 @dataclass(frozen=True)
@@ -58,13 +64,25 @@ def assemble_rag_context(
             limitations.append(
                 f"Document '{chunk.display_name}' (pages {pages_str}) includes OCR-extracted text ({warnings_str})."
             )
+        table_check = validate_table_row_completeness(
+            chunk.text,
+            date_context=getattr(chunk, "report_date", None),
+        )
+        if table_check.has_table and not table_check.is_complete:
+            limitations.append(
+                f"Document '{chunk.display_name}' (pages {pages_str}) contains a table fragment without complete row labels or units."
+            )
 
+        report_date = getattr(chunk, "report_date", None) or ""
+        entities_str = ",".join(getattr(chunk, "medical_entities", ()) or ())
         entry = (
             f'<document_chunk chunk_id="{chunk.chunk_id}" '
             f'document_id="{chunk.document_id}" '
             f'document_version_id="{chunk.document_version_id}" '
             f'document_type="{chunk.document_type}" '
             f'pages="{pages_str}" '
+            f'report_date="{report_date}" '
+            f'entities="{entities_str}" '
             f'extraction_methods="{methods_str}" '
             f'quality_warnings="{warnings_str}" '
             f'section="{chunk.section_heading or ""}">\n'

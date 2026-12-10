@@ -1,5 +1,6 @@
 """Grounded RAG query orchestration, schema validation, and DB persistence."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 import hashlib
@@ -36,6 +37,7 @@ from app.rag.generation.schemas import (
     DraftStructuredReference,
     validate_draft_generation_output,
 )
+from app.rag.retrieval.rewriter import ConversationTurn, QueryRewriteResult
 from app.rag.validation.citation_resolver import (
     ServerCitationResolver,
     VerifiedCitation,
@@ -58,6 +60,8 @@ class QueryExecutionResult:
     structured_references: list[DraftStructuredReference]
     model_metadata: ModelRuntimeMetadata
     guardrail_flags: list[str] = ()  # type: ignore[assignment]
+    clarification_required: bool = False
+    rewrite_result: QueryRewriteResult | None = None
 
 
 class GroundedGenerationService:
@@ -92,21 +96,31 @@ class GroundedGenerationService:
         question: str,
         include_structured_records: bool = True,
         top_k: int = 8,
+        conversation_history: Sequence[ConversationTurn] = (),
+        encounter_id: UUID | None = None,
     ) -> QueryExecutionResult:
         """Retrieve authorized patient evidence and generate a schema-validated answer."""
-        bundle = self.retrieval_service.retrieve_patient_context(
-            hospital_id=hospital_id,
-            patient_id=patient_id,
-            question=question,
-            include_structured_records=include_structured_records,
-            top_k=top_k,
-        )
+        ret_kwargs: dict[str, object] = {
+            "hospital_id": hospital_id,
+            "patient_id": patient_id,
+            "question": question,
+            "include_structured_records": include_structured_records,
+            "top_k": top_k,
+        }
+        if conversation_history:
+            ret_kwargs["conversation_history"] = conversation_history
+        if encounter_id is not None:
+            ret_kwargs["encounter_id"] = encounter_id
+        bundle = self.retrieval_service.retrieve_patient_context(**ret_kwargs)  # type: ignore[arg-type]
 
         self._set_tenant_context(hospital_id)
         query_id = uuid4()
-        q_hash = hashlib.sha256(
-            bundle.plan.normalized_question.encode("utf-8")
-        ).hexdigest()
+        original_question = (
+            bundle.rewrite_result.original_query
+            if bundle.rewrite_result is not None
+            else bundle.plan.normalized_question
+        )
+        q_hash = hashlib.sha256(original_question.encode("utf-8")).hexdigest()
 
         ai_query = AiQuery(
             id=query_id,
@@ -114,10 +128,28 @@ class GroundedGenerationService:
             user_id=user_id,
             patient_id=patient_id,
             task_type=bundle.plan.task_type,
-            question_text=bundle.plan.normalized_question,
+            question_text=original_question,
             question_sha256=q_hash,
             include_structured_records=include_structured_records,
         )
+        filters_meta: dict[str, object] = {
+            "patient_id": str(patient_id),
+            "task_type": bundle.plan.task_type,
+            "retrieval_strategy": bundle.retrieval_strategy,
+            "warnings": list(bundle.warnings),
+        }
+        if bundle.rewrite_result is not None:
+            filters_meta["rewrite"] = {
+                "original_query": bundle.rewrite_result.original_query,
+                "rewritten_query": bundle.rewrite_result.rewritten_query,
+                "rewrite_mode": bundle.rewrite_result.rewrite_mode,
+                "clarification_required": bundle.rewrite_result.clarification_required,
+                "encounter_id": (
+                    str(bundle.rewrite_result.encounter_id)
+                    if bundle.rewrite_result.encounter_id
+                    else None
+                ),
+            }
         retrieval_run = RetrievalRun(
             id=uuid4(),
             hospital_id=hospital_id,
@@ -126,17 +158,60 @@ class GroundedGenerationService:
             chunk_count=len(bundle.evidence_chunks),
             structured_record_count=len(bundle.structured_records),
             retrieval_ms=Decimal(str(bundle.retrieval_ms)),
-            filters_json={
-                "patient_id": str(patient_id),
-                "task_type": bundle.plan.task_type,
-                "warnings": list(bundle.warnings),
-            },
+            filters_json=filters_meta,
         )
         self.db.add(ai_query)
         self.db.flush()
         self.db.add(retrieval_run)
 
         meta = self.model_gateway.metadata
+
+        # Clarification short-circuit when query is too ambiguous to rewrite safely
+        if bundle.rewrite_result is not None and bundle.rewrite_result.clarification_required:
+            clarify_msg = (
+                bundle.rewrite_result.clarification_question
+                or "Your question is ambiguous. Please specify which measurement, medication, or record you mean."
+            )
+            limitations = [
+                "Clarification required before retrieval: query target could not be safely resolved without guessing."
+            ]
+            ai_resp = AiResponse(
+                id=uuid4(),
+                hospital_id=hospital_id,
+                ai_query_id=query_id,
+                model_id=meta.model_id,
+                model_revision=meta.model_revision,
+                prompt_version=meta.prompt_version,
+                status="abstained",
+                evidence_status="insufficient_evidence",
+                answer_text=clarify_msg,
+                limitations_json=limitations,
+                response_json={
+                    "evidence_status": "insufficient_evidence",
+                    "clarification_required": True,
+                    "limitations": limitations,
+                    "guardrail_flags": ["CLARIFICATION_REQUIRED"],
+                    "citations": [],
+                    "structured_references": [],
+                },
+            )
+            self.db.add(ai_resp)
+            self.db.commit()
+            return QueryExecutionResult(
+                query_id=query_id,
+                response_id=ai_resp.id,
+                patient_id=patient_id,
+                status="abstained",
+                evidence_status="insufficient_evidence",
+                answer=clarify_msg,
+                limitations=limitations,
+                citations=[],
+                structured_references=[],
+                model_metadata=meta,
+                guardrail_flags=["CLARIFICATION_REQUIRED"],
+                clarification_required=True,
+                rewrite_result=bundle.rewrite_result,
+            )
 
         # Deterministic insufficient-evidence short-circuit when no evidence was retrieved
         if not bundle.structured_records and not bundle.evidence_chunks:
@@ -175,6 +250,8 @@ class GroundedGenerationService:
                 structured_references=[],
                 model_metadata=meta,
                 guardrail_flags=[],
+                clarification_required=False,
+                rewrite_result=bundle.rewrite_result,
             )
 
         context = assemble_rag_context(
@@ -400,6 +477,8 @@ class GroundedGenerationService:
             structured_references=guardrail_res.verified_structured_references,
             model_metadata=meta,
             guardrail_flags=guardrail_res.guardrail_flags,
+            clarification_required=False,
+            rewrite_result=bundle.rewrite_result,
         )
 
     def get_query_result(

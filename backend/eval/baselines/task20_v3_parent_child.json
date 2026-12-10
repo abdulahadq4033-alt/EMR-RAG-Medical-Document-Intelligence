@@ -1,0 +1,1893 @@
+{
+  "report_schema_version": "1.0.0",
+  "dataset_version": "synth-emr-eval-v3.0.0",
+  "run_timestamp_utc": "2026-12-10T17:01:25.651646+00:00",
+  "stage": "retrieval",
+  "retrieval_config": {
+    "retriever_version": "parent-child-hybrid-rrf-v1",
+    "chunker_version": "v1",
+    "chunk_max_chars": 1200,
+    "chunk_overlap_chars": 150,
+    "top_k_override": null,
+    "rewrite_enabled": true,
+    "rewrite_strategy": "dual_rrf",
+    "retrieval_mode": "hybrid",
+    "rerank_enabled": false,
+    "reranker_model_id": null,
+    "parent_child_enabled": true,
+    "child_chunk_max_chars": 420,
+    "child_chunk_overlap_chars": 60,
+    "rss_before_mb": 645.39,
+    "rss_after_mb": 687.8,
+    "rss_delta_mb": 42.41,
+    "vector_store": "chromadb_ephemeral_isolated"
+  },
+  "embedding_metadata": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "main",
+    "dimension": 384,
+    "preprocessing_version": "v1"
+  },
+  "model_metadata": {
+    "provider": "none",
+    "model_id": "retrieval-only"
+  },
+  "retrieval_summary": {
+    "total_cases": 52,
+    "passed_cases": 52,
+    "failed_cases": 0,
+    "k": 8,
+    "mean_recall_at_k": 1.0,
+    "mean_precision_at_k": 0.2863,
+    "mean_hit_rate_at_k": 1.0,
+    "mean_mrr": 0.9087,
+    "mean_ndcg_at_k": 0.9228,
+    "isolation_leakage_count": 0,
+    "clarification_accuracy": 1.0,
+    "rewrite_preservation_rate": 1.0,
+    "by_category": {
+      "abbreviation_misspelling": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.9,
+        "mean_ndcg_at_k": 0.9211
+      },
+      "ambiguous_clarification": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "conflicting_evidence": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 0.9114
+      },
+      "conversational_followup": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.8,
+        "mean_ndcg_at_k": 0.8524
+      },
+      "cross_tenant_isolation": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "direct_factual": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.8667,
+        "mean_ndcg_at_k": 0.9
+      },
+      "meds_labs_units": {
+        "total": 7,
+        "passed": 7,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.9048,
+        "mean_ndcg_at_k": 0.9286
+      },
+      "missing_evidence_abstention": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "multi_evidence": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.9,
+        "mean_ndcg_at_k": 0.8927
+      },
+      "negation_distinction": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 1.0
+      },
+      "rewrite_preservation": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.8333,
+        "mean_ndcg_at_k": 0.8978
+      },
+      "temporal_trend": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 1.0
+      }
+    }
+  },
+  "retrieval_cases": [
+    {
+      "case_id": "EVAL-FACT-001",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 440.16,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-002",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.89,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "3060362c-f0de-564a-bd43-c54225eb68e7"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-003",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 20.37,
+      "retrieved_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.5,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-004",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 77.64,
+      "retrieved_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-001",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 26.21,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-002",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 52.68,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-003",
+      "category": "multi_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 40.36,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-004",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.21,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-001",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.31,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-002",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.23,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-003",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 38.73,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-004",
+      "category": "meds_labs_units",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.34,
+      "retrieved_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-001",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 19.29,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-002",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 21.36,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-003",
+      "category": "temporal_trend",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 21.27,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-004",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.04,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-001",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 20.7,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.375,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8146,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 3,
+        "expected_relevant_count": 3,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-002",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 23.89,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-003",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.76,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "expected_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-001",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.78,
+      "retrieved_chunk_ids": [
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-002",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 20.27,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-003",
+      "category": "missing_evidence_abstention",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 16.96,
+      "retrieved_chunk_ids": [
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-004",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 14.73,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-001",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 19.71,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-002",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 19.31,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-003",
+      "category": "negation_distinction",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 19.96,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-004",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 17.64,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-001",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.32,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": null,
+        "rewrite_preserved": null
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-002",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.0,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": null,
+        "rewrite_preserved": null
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-003",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 30.1,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-001",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.77,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-002",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.46,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6309,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-003",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 31.02,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-004",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.26,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "expected_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6309,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-005",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 28.44,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-001",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 32.35,
+      "retrieved_chunk_ids": [
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6053,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-002",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 37.28,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-003",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 34.38,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-004",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.18,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-005",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 28.42,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-001",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.37,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-002",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.12,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-003",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 0.95,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-001",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 34.37,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-002",
+      "category": "rewrite_preservation",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 16.09,
+      "retrieved_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "expected_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.125,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-003",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 17.28,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6934,
+        "retrieved_count": 8,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-TABLE-001",
+      "category": "meds_labs_units",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 19.23,
+      "retrieved_chunk_ids": [
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5"
+      ],
+      "expected_chunk_ids": [
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.5,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-TABLE-002",
+      "category": "meds_labs_units",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 21.08,
+      "retrieved_chunk_ids": [
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2"
+      ],
+      "expected_chunk_ids": [
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-PC-001",
+      "category": "direct_factual",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 20.18,
+      "retrieved_chunk_ids": [
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "f9159411-02c6-5d52-9555-5a2b451e10e2"
+      ],
+      "expected_chunk_ids": [
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-PC-002",
+      "category": "negation_distinction",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 18.1,
+      "retrieved_chunk_ids": [
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "expected_chunk_ids": [
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-MULTI-001",
+      "category": "multi_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 17.85,
+      "retrieved_chunk_ids": [
+        "f9159411-02c6-5d52-9555-5a2b451e10e2",
+        "15adbd86-8821-57e0-9268-210738df3986",
+        "3060362c-f0de-564a-bd43-c54225eb68e7",
+        "fcfac9d3-83cb-573d-b6a0-a92dceaed466",
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5"
+      ],
+      "expected_chunk_ids": [
+        "eabd3993-a4bc-5ff4-a452-9cce22f3c5c5",
+        "15adbd86-8821-57e0-9268-210738df3986"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.4,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6241,
+        "retrieved_count": 5,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-T20-ISO-001",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 16.28,
+      "retrieved_chunk_ids": [
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [
+        "525a6e5a-fafe-5214-a64a-6dbb35f5b7a5"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    }
+  ],
+  "generation_summary": null,
+  "generation_cases": [],
+  "e2e_summary": null,
+  "e2e_cases": [],
+  "llm_judge": null,
+  "failed_cases": [],
+  "latency_summary": {
+    "retrieval_mean_ms": 31.67,
+    "retrieval_p50_ms": 20.27,
+    "retrieval_p95_ms": 52.68,
+    "retrieval_max_ms": 440.16,
+    "generation_mean_ms": 0.0,
+    "generation_p50_ms": 0.0,
+    "generation_p95_ms": 0.0,
+    "generation_max_ms": 0.0,
+    "total_wall_ms": 1652.5
+  },
+  "regression": {
+    "baseline_path": "backend\\eval\\baselines\\task20_v3_flat.json",
+    "baseline_dataset_version": "synth-emr-eval-v3.0.0",
+    "regression_detected": true,
+    "deltas": [
+      {
+        "metric_name": "retrieval.mean_recall_at_k",
+        "baseline_value": 0.9643,
+        "current_value": 1.0,
+        "delta": 0.0357,
+        "regressed": false
+      },
+      {
+        "metric_name": "retrieval.mean_precision_at_k",
+        "baseline_value": 0.2736,
+        "current_value": 0.2863,
+        "delta": 0.0127,
+        "regressed": false
+      },
+      {
+        "metric_name": "retrieval.mean_hit_rate_at_k",
+        "baseline_value": 0.9762,
+        "current_value": 1.0,
+        "delta": 0.0238,
+        "regressed": false
+      },
+      {
+        "metric_name": "retrieval.mean_mrr",
+        "baseline_value": 0.9365,
+        "current_value": 0.9087,
+        "delta": -0.0278,
+        "regressed": true
+      },
+      {
+        "metric_name": "retrieval.mean_ndcg_at_k",
+        "baseline_value": 0.928,
+        "current_value": 0.9228,
+        "delta": -0.0052,
+        "regressed": false
+      },
+      {
+        "metric_name": "retrieval.isolation_leakage_count",
+        "baseline_value": 0.0,
+        "current_value": 0.0,
+        "delta": 0.0,
+        "regressed": false
+      }
+    ]
+  }
+}

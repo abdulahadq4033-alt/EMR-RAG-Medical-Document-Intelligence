@@ -7,6 +7,11 @@ from typing import Literal, Sequence
 from uuid import UUID
 
 from app.core.config import Settings
+from app.processing.chunking.metadata_extractor import (
+    extract_chunk_contextual_metadata,
+    extract_explicit_report_date,
+)
+from app.rag.context.table_parser import validate_table_row_completeness
 
 _HEADING_MD_RE = re.compile(r"^#{1,4}\s+(.+)$")
 _COLON_HEADING_RE = re.compile(r"^[A-Z][A-Za-z0-9 /&()-]{2,55}:$")
@@ -364,6 +369,7 @@ class StructureAwareChunker:
         chunk_index: int,
         segments: list[_Segment],
         section_heading: str | None,
+        fallback_report_date: str | None = None,
     ) -> StructuredChunk:
         chunk_text = "\n\n".join(seg.text for seg in segments).strip()
         text_sha256 = hashlib.sha256(chunk_text.encode("utf-8")).hexdigest()
@@ -409,6 +415,19 @@ class StructureAwareChunker:
         global_start = min(seg.global_char_start for seg in non_overlap)
         global_end = max(seg.global_char_end for seg in non_overlap)
 
+        contextual_meta = extract_chunk_contextual_metadata(
+            text=chunk_text,
+            section_heading=section_heading,
+            page_numbers=[s.page_number for s in page_spans],
+            fallback_date=fallback_report_date,
+        )
+        table_check = validate_table_row_completeness(
+            chunk_text,
+            date_context=contextual_meta.get("report_date")  # type: ignore[arg-type]
+            if isinstance(contextual_meta.get("report_date"), str)
+            else None,
+        )
+
         return StructuredChunk(
             chunk_index=chunk_index,
             text=chunk_text,
@@ -422,8 +441,10 @@ class StructureAwareChunker:
             page_spans=page_spans,
             metadata={
                 "has_table": has_table,
+                "table_context_complete": table_check.is_complete,
                 "extraction_methods": list(dict.fromkeys(methods)),
                 "quality_warnings": list(dict.fromkeys(warnings_acc)),
+                **contextual_meta,
             },
         )
 
@@ -466,6 +487,11 @@ class StructureAwareChunker:
     def chunk_pages(self, pages: Sequence[PageTextInput]) -> list[StructuredChunk]:
         """Chunk ordered extracted pages into deterministic structure-aware chunks."""
         ordered_pages = sorted(pages, key=lambda p: p.page_number)
+        doc_report_date: str | None = None
+        for page in ordered_pages:
+            doc_report_date = extract_explicit_report_date(page.extracted_text)
+            if doc_report_date:
+                break
         all_segments: list[_Segment] = []
         global_offset = 0
         for page in ordered_pages:
@@ -491,6 +517,7 @@ class StructureAwareChunker:
                     chunk_index=len(chunks),
                     segments=buffer,
                     section_heading=chunk_heading,
+                    fallback_report_date=doc_report_date,
                 )
             )
             overlap_seg = self._build_overlap_segment(buffer) if keep_overlap else None

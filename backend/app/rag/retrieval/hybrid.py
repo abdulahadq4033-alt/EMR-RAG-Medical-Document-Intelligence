@@ -2,24 +2,26 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import or_, select, text
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from app.models.document import Document, DocumentChunk, DocumentVersion
 from app.rag.embeddings.adapter import (
     EmbeddingAdapterProtocol,
     EmbeddingError,
 )
 from app.rag.indexing.chroma_store import VectorIndexUnavailableError
 from app.rag.retrieval.planner import QueryPlan
+from app.rag.retrieval.sparse import SparseBM25Retriever
 from app.services.vector_index_service import (
     ValidatedChunkCandidate,
     VectorIndexService,
 )
 
-RETRIEVER_VERSION = "hybrid-rrf-v1"
+RETRIEVER_VERSION = "hybrid-bm25-rrf-v2"
+RetrievalMode = Literal["hybrid", "dense_only", "sparse_only"]
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,9 @@ class RetrievedEvidenceChunk:
     retrieval_sources: tuple[str, ...]
     extraction_methods: tuple[str, ...]
     quality_warnings: tuple[str, ...]
+    rerank_score: float | None = None
+    report_date: str | None = None
+    medical_entities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -65,8 +70,100 @@ def compute_rrf_score(ranks: Sequence[int], *, k: int = 60) -> float:
     return sum(1.0 / (k + max(1, rank)) for rank in ranks)
 
 
+def merge_hybrid_results_rrf(
+    *,
+    primary: HybridRetrievalResult,
+    secondary: HybridRetrievalResult,
+    top_k: int,
+    rrf_k: int = 60,
+) -> HybridRetrievalResult:
+    """Fuse two ranked HybridRetrievalResult lists using Reciprocal Rank Fusion."""
+    by_id: dict[UUID, RetrievedEvidenceChunk] = {}
+    ranks_by_id: dict[UUID, list[int]] = {}
+    sources_by_id: dict[UUID, list[str]] = {}
+
+    for rank_idx, chunk in enumerate(primary.chunks, start=1):
+        by_id[chunk.chunk_id] = chunk
+        ranks_by_id.setdefault(chunk.chunk_id, []).append(rank_idx)
+        sources_by_id.setdefault(chunk.chunk_id, []).extend(chunk.retrieval_sources)
+
+    for rank_idx, chunk in enumerate(secondary.chunks, start=1):
+        existing = by_id.get(chunk.chunk_id)
+        if existing is None:
+            by_id[chunk.chunk_id] = chunk
+        else:
+            # Keep the higher observed vector/lexical score across query variants
+            best_vec = max(
+                [s for s in (existing.vector_score, chunk.vector_score) if s is not None],
+                default=None,
+            )
+            best_lex = max(
+                [s for s in (existing.lexical_score, chunk.lexical_score) if s is not None],
+                default=None,
+            )
+            by_id[chunk.chunk_id] = RetrievedEvidenceChunk(
+                chunk_id=existing.chunk_id,
+                document_id=existing.document_id,
+                document_version_id=existing.document_version_id,
+                document_type=existing.document_type,
+                display_name=existing.display_name,
+                chunk_index=existing.chunk_index,
+                page_start=existing.page_start,
+                page_end=existing.page_end,
+                page_numbers=existing.page_numbers,
+                section_heading=existing.section_heading,
+                text=existing.text,
+                text_sha256=existing.text_sha256,
+                chunker_version=existing.chunker_version,
+                embedding_model_id=existing.embedding_model_id,
+                vector_score=best_vec,
+                lexical_score=best_lex,
+                rrf_score=existing.rrf_score,
+                retrieval_sources=existing.retrieval_sources,
+                extraction_methods=existing.extraction_methods,
+                quality_warnings=existing.quality_warnings,
+            )
+        ranks_by_id.setdefault(chunk.chunk_id, []).append(rank_idx)
+        sources_by_id.setdefault(chunk.chunk_id, []).extend(chunk.retrieval_sources)
+
+    merged: list[RetrievedEvidenceChunk] = []
+    for chunk_id, chunk in by_id.items():
+        fused_score = round(compute_rrf_score(ranks_by_id[chunk_id], k=rrf_k), 6)
+        merged.append(
+            RetrievedEvidenceChunk(
+                chunk_id=chunk.chunk_id,
+                document_id=chunk.document_id,
+                document_version_id=chunk.document_version_id,
+                document_type=chunk.document_type,
+                display_name=chunk.display_name,
+                chunk_index=chunk.chunk_index,
+                page_start=chunk.page_start,
+                page_end=chunk.page_end,
+                page_numbers=chunk.page_numbers,
+                section_heading=chunk.section_heading,
+                text=chunk.text,
+                text_sha256=chunk.text_sha256,
+                chunker_version=chunk.chunker_version,
+                embedding_model_id=chunk.embedding_model_id,
+                vector_score=chunk.vector_score,
+                lexical_score=chunk.lexical_score,
+                rrf_score=fused_score,
+                retrieval_sources=tuple(dict.fromkeys(sources_by_id[chunk_id])),
+                extraction_methods=chunk.extraction_methods,
+                quality_warnings=chunk.quality_warnings,
+            )
+        )
+
+    merged.sort(key=lambda item: (item.rrf_score, -item.chunk_index), reverse=True)
+    combined_warnings = tuple(dict.fromkeys([*primary.warnings, *secondary.warnings]))
+    return HybridRetrievalResult(
+        chunks=tuple(merged[:top_k]),
+        warnings=combined_warnings,
+    )
+
+
 class HybridRetriever:
-    """Combines patient-scoped PostgreSQL lexical search with ChromaDB vector search."""
+    """Combines patient-scoped PostgreSQL BM25 sparse search with ChromaDB dense search."""
 
     def __init__(
         self,
@@ -80,6 +177,7 @@ class HybridRetriever:
         self.vector_index_service = vector_index_service
         self.embedding_adapter = embedding_adapter
         self.rrf_k = rrf_k
+        self.sparse = SparseBM25Retriever(db)
 
     def _set_tenant_context(self, hospital_id: UUID) -> None:
         self.db.execute(
@@ -96,83 +194,13 @@ class HybridRetriever:
         top_k: int,
         document_id: UUID | None = None,
     ) -> list[tuple[ValidatedChunkCandidate, float]]:
-        if not plan.search_terms:
-            return []
-
-        self._set_tenant_context(hospital_id)
-        term_filters = [
-            DocumentChunk.text.ilike(f"%{_escape_like_term(term)}%", escape="\\")
-            for term in plan.search_terms
-        ]
-
-        stmt = (
-            select(DocumentChunk, DocumentVersion, Document)
-            .join(
-                DocumentVersion,
-                (DocumentVersion.hospital_id == DocumentChunk.hospital_id)
-                & (DocumentVersion.id == DocumentChunk.document_version_id),
-            )
-            .join(
-                Document,
-                (Document.hospital_id == DocumentVersion.hospital_id)
-                & (Document.id == DocumentVersion.document_id),
-            )
-            .options(selectinload(DocumentChunk.page_links))
-            .where(
-                DocumentChunk.hospital_id == hospital_id,
-                Document.hospital_id == hospital_id,
-                Document.patient_id == patient_id,
-                Document.status == "active",
-                DocumentVersion.processing_status.in_(("extracted", "indexed")),
-                or_(*term_filters),
-            )
-            .limit(max(top_k * 4, 25))
+        return self.sparse.retrieve(
+            hospital_id=hospital_id,
+            patient_id=patient_id,
+            plan=plan,
+            top_k=top_k,
+            document_id=document_id,
         )
-        if document_id is not None:
-            stmt = stmt.where(Document.id == document_id)
-
-        rows = self.db.execute(stmt).all()
-        scored: list[tuple[float, int, ValidatedChunkCandidate]] = []
-        total_terms = max(1, len(plan.search_terms))
-
-        for chunk, version, document in rows:
-            lowered_text = chunk.text.lower()
-            matched_terms = sum(1 for t in plan.search_terms if t in lowered_text)
-            if matched_terms == 0:
-                continue
-            lex_score = matched_terms / total_terms
-            if document.document_type in plan.preferred_document_types:
-                lex_score += 0.15
-
-            page_nums = tuple(
-                sorted({link.page_number for link in chunk.page_links})
-                or list(range(chunk.page_start, chunk.page_end + 1))
-            )
-            candidate = ValidatedChunkCandidate(
-                chunk_id=chunk.id,
-                hospital_id=document.hospital_id,
-                patient_id=document.patient_id,
-                document_id=document.id,
-                document_version_id=version.id,
-                document_type=document.document_type,
-                display_name=document.display_name,
-                chunk_index=chunk.chunk_index,
-                page_start=chunk.page_start,
-                page_end=chunk.page_end,
-                section_heading=chunk.section_heading,
-                text=chunk.text,
-                text_sha256=chunk.text_sha256,
-                chunker_version=chunk.chunker_version,
-                embedding_model_id=chunk.embedding_model_id,
-                vector_score=0.0,
-                distance=1.0,
-                page_numbers=page_nums,
-                chunk_metadata=dict(chunk.chunk_metadata or {}),
-            )
-            scored.append((lex_score, -chunk.chunk_index, candidate))
-
-        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        return [(cand, score) for score, _neg_idx, cand in scored[:top_k]]
 
     def retrieve(
         self,
@@ -183,20 +211,27 @@ class HybridRetriever:
         top_k: int = 8,
         candidate_k: int = 16,
         document_id: UUID | None = None,
+        retrieval_mode: RetrievalMode = "hybrid",
     ) -> HybridRetrievalResult:
-        """Execute vector + lexical search, DB revalidation, and RRF fusion."""
+        """Execute dense vector and/or sparse BM25 search, DB revalidation, and RRF fusion."""
         warnings: list[str] = []
 
-        lexical_hits = self._lexical_search(
-            hospital_id=hospital_id,
-            patient_id=patient_id,
-            plan=plan,
-            top_k=candidate_k,
-            document_id=document_id,
-        )
+        lexical_hits: list[tuple[ValidatedChunkCandidate, float]] = []
+        if retrieval_mode in ("hybrid", "sparse_only"):
+            lexical_hits = self._lexical_search(
+                hospital_id=hospital_id,
+                patient_id=patient_id,
+                plan=plan,
+                top_k=candidate_k,
+                document_id=document_id,
+            )
 
         vector_hits: list[ValidatedChunkCandidate] = []
-        if self.vector_index_service is not None and self.embedding_adapter is not None:
+        if (
+            retrieval_mode in ("hybrid", "dense_only")
+            and self.vector_index_service is not None
+            and self.embedding_adapter is not None
+        ):
             try:
                 query_vec = self.embedding_adapter.embed_query(plan.normalized_question)
                 vector_hits = self.vector_index_service.query_and_revalidate(
@@ -233,6 +268,8 @@ class HybridRetriever:
             meta = cand.chunk_metadata or {}
             methods = tuple(str(m) for m in (meta.get("extraction_methods") or ()))
             q_warnings = tuple(str(w) for w in (meta.get("quality_warnings") or ()))
+            report_date = str(meta["report_date"]) if meta.get("report_date") else None
+            entities = tuple(str(e) for e in (meta.get("medical_entities") or ()))
             rrf = compute_rrf_score(ranks_by_id[chunk_id], k=self.rrf_k)
             merged.append(
                 RetrievedEvidenceChunk(
@@ -256,6 +293,8 @@ class HybridRetriever:
                     retrieval_sources=tuple(sources_by_id[chunk_id]),
                     extraction_methods=methods,
                     quality_warnings=q_warnings,
+                    report_date=report_date,
+                    medical_entities=entities,
                 )
             )
 

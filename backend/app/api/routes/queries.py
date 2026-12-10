@@ -14,6 +14,8 @@ from app.core.config import Settings, get_settings
 from app.database.connection import get_db
 from app.rag.embeddings.adapter import build_embedding_adapter
 from app.rag.indexing.chroma_store import build_chroma_index
+from app.rag.reranking.cross_encoder import build_reranker
+from app.rag.retrieval.rewriter import ConversationTurn, QueryRewriteResult
 from app.services.rag_generation_service import GroundedGenerationService
 from app.services.retrieval_service import AuthorizedRetrievalService
 
@@ -26,6 +28,8 @@ class PatientQueryRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
     include_structured_records: bool = Field(default=True)
     top_k: int = Field(default=8, ge=1, le=25)
+    conversation_history: list[ConversationTurn] = Field(default_factory=list, max_length=20)
+    encounter_id: UUID | None = Field(default=None)
 
 
 class CitationResponseItem(BaseModel):
@@ -72,6 +76,8 @@ class PatientQueryResponse(BaseModel):
     structured_references: list[StructuredReferenceResponseItem]
     model_metadata: ModelMetadataResponse
     guardrail_flags: list[str] = Field(default_factory=list)
+    clarification_required: bool = False
+    rewrite_metadata: QueryRewriteResult | None = None
 
 
 def get_model_gateway(
@@ -91,6 +97,8 @@ def get_generation_service(
         db=db,
         vector_index=build_chroma_index(settings),
         embedding_adapter=build_embedding_adapter(settings),
+        settings=settings,
+        reranker=build_reranker(settings),
     )
     return GroundedGenerationService(
         db=db,
@@ -120,14 +128,19 @@ def query_patient_records(
     service: GroundedGenerationService = Depends(get_generation_service),
 ) -> PatientQueryResponse:
     """Execute authorized retrieval and grounded structured generation for a patient."""
-    result = service.execute_patient_query(
-        hospital_id=principal.hospital_id,
-        user_id=principal.user_id,
-        patient_id=patient_id,
-        question=payload.question,
-        include_structured_records=payload.include_structured_records,
-        top_k=payload.top_k,
-    )
+    exec_kwargs: dict[str, object] = {
+        "hospital_id": principal.hospital_id,
+        "user_id": principal.user_id,
+        "patient_id": patient_id,
+        "question": payload.question,
+        "include_structured_records": payload.include_structured_records,
+        "top_k": payload.top_k,
+    }
+    if payload.conversation_history:
+        exec_kwargs["conversation_history"] = payload.conversation_history
+    if payload.encounter_id is not None:
+        exec_kwargs["encounter_id"] = payload.encounter_id
+    result = service.execute_patient_query(**exec_kwargs)  # type: ignore[arg-type]
     return PatientQueryResponse(
         query_id=result.query_id,
         response_id=result.response_id,
@@ -164,6 +177,8 @@ def query_patient_records(
             verification_note=result.model_metadata.verification_note,
         ),
         guardrail_flags=list(result.guardrail_flags),
+        clarification_required=bool(getattr(result, "clarification_required", False)),
+        rewrite_metadata=getattr(result, "rewrite_result", None),
     )
 
 

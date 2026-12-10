@@ -1,0 +1,1505 @@
+{
+  "report_schema_version": "1.0.0",
+  "dataset_version": "synth-emr-eval-v2.0.0",
+  "run_timestamp_utc": "2026-12-10T16:44:33.872840+00:00",
+  "stage": "retrieval",
+  "retrieval_config": {
+    "retriever_version": "hybrid-bm25-rrf-v2",
+    "chunker_version": "v1",
+    "chunk_max_chars": 1200,
+    "chunk_overlap_chars": 150,
+    "top_k_override": 3,
+    "rewrite_enabled": true,
+    "rewrite_strategy": "dual_rrf",
+    "retrieval_mode": "hybrid",
+    "vector_store": "chromadb_ephemeral_isolated"
+  },
+  "embedding_metadata": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "main",
+    "dimension": 384,
+    "preprocessing_version": "v1"
+  },
+  "model_metadata": {
+    "provider": "none",
+    "model_id": "retrieval-only"
+  },
+  "retrieval_summary": {
+    "total_cases": 46,
+    "passed_cases": 45,
+    "failed_cases": 1,
+    "k": 3,
+    "mean_recall_at_k": 0.9861,
+    "mean_precision_at_k": 0.5602,
+    "mean_hit_rate_at_k": 1.0,
+    "mean_mrr": 0.9537,
+    "mean_ndcg_at_k": 0.9479,
+    "isolation_leakage_count": 0,
+    "clarification_accuracy": 1.0,
+    "rewrite_preservation_rate": 1.0,
+    "by_category": {
+      "abbreviation_misspelling": {
+        "total": 5,
+        "passed": 4,
+        "mean_recall_at_k": 0.9,
+        "mean_mrr": 0.8667,
+        "mean_ndcg_at_k": 0.8613
+      },
+      "ambiguous_clarification": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "conflicting_evidence": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 0.9114
+      },
+      "conversational_followup": {
+        "total": 5,
+        "passed": 5,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 1.0
+      },
+      "cross_tenant_isolation": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "direct_factual": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.875,
+        "mean_ndcg_at_k": 0.9077
+      },
+      "meds_labs_units": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 0.9799
+      },
+      "missing_evidence_abstention": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 0.0,
+        "mean_mrr": 0.0,
+        "mean_ndcg_at_k": 0.0
+      },
+      "multi_evidence": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 0.9598
+      },
+      "negation_distinction": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 1.0
+      },
+      "rewrite_preservation": {
+        "total": 3,
+        "passed": 3,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 0.8333,
+        "mean_ndcg_at_k": 0.8978
+      },
+      "temporal_trend": {
+        "total": 4,
+        "passed": 4,
+        "mean_recall_at_k": 1.0,
+        "mean_mrr": 1.0,
+        "mean_ndcg_at_k": 1.0
+      }
+    }
+  },
+  "retrieval_cases": [
+    {
+      "case_id": "EVAL-FACT-001",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 37.02,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-002",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 28.81,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-003",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 28.08,
+      "retrieved_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6309,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-004",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.38,
+      "retrieved_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-001",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 27.81,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-002",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 44.22,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-003",
+      "category": "multi_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.92,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-004",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 24.62,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-001",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.57,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-002",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 46.61,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-003",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 23.98,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-MED-004",
+      "category": "meds_labs_units",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 22.38,
+      "retrieved_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-001",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 23.95,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-002",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 24.73,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-003",
+      "category": "temporal_trend",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.89,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-004",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.18,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-001",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 33.24,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8146,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 3,
+        "expected_relevant_count": 3,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-002",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.45,
+      "retrieved_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9197,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-003",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 35.65,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-001",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 30.81,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-002",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.41,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-003",
+      "category": "missing_evidence_abstention",
+      "difficulty": "easy",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 29.56,
+      "retrieved_chunk_ids": [
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24",
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-004",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 25.97,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-001",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 23.05,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-002",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 25.07,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-003",
+      "category": "negation_distinction",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 20.81,
+      "retrieved_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-004",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 23.26,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-001",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.21,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": null,
+        "rewrite_preserved": null
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-002",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.05,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": null,
+        "rewrite_preserved": null
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-003",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 34.67,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-001",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 53.55,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-002",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 44.62,
+      "retrieved_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-003",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 46.19,
+      "retrieved_chunk_ids": [
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-004",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 136.41,
+      "retrieved_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-005",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 53.12,
+      "retrieved_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb",
+        "913220d0-8add-5b58-97cd-f2e3a3f54e24"
+      ],
+      "expected_chunk_ids": [
+        "999bac4b-21ce-5d01-b05c-bd339f69cbfb"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 2,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-001",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": false,
+      "failure_reasons": [
+        "Incomplete retrieval recall@3=0.5 (1/2 expected chunks)."
+      ],
+      "retrieval_ms": 55.51,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7",
+        "b5cca25e-7445-5288-a925-b911dfa4de97"
+      ],
+      "expected_chunk_ids": [
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 0.5,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.3066,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-002",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 49.68,
+      "retrieved_chunk_ids": [
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b",
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "46523a2d-2fdc-5775-a6cd-c320954365e7"
+      ],
+      "expected_chunk_ids": [
+        "1d95348a-0dfc-5ab1-89cb-4ed2f6a77b17",
+        "0f4e3de9-b5fe-5c23-814b-b3a4403d096b"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-003",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 52.26,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-004",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 49.63,
+      "retrieved_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-005",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 50.09,
+      "retrieved_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "expected_chunk_ids": [
+        "e44b10e6-5071-5382-bdeb-d0a9653c7d24"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 1,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-001",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.25,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-002",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.18,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-003",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 1.01,
+      "retrieved_chunk_ids": [],
+      "expected_chunk_ids": [],
+      "metrics": {
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "hit_rate_at_k": null,
+        "mrr": null,
+        "ndcg_at_k": null,
+        "retrieved_count": 0,
+        "relevant_retrieved_count": 0,
+        "expected_relevant_count": 0,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-001",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 51.28,
+      "retrieved_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c",
+        "b5cca25e-7445-5288-a925-b911dfa4de97",
+        "70a1f082-4d11-5233-ac17-3c662486f228"
+      ],
+      "expected_chunk_ids": [
+        "244da13b-8905-5043-a40a-797367eed90c"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-002",
+      "category": "rewrite_preservation",
+      "difficulty": "medium",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 24.04,
+      "retrieved_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2",
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77"
+      ],
+      "expected_chunk_ids": [
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 1,
+        "expected_relevant_count": 1,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-003",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "passed": true,
+      "failure_reasons": [],
+      "retrieval_ms": 21.99,
+      "retrieved_chunk_ids": [
+        "70a1f082-4d11-5233-ac17-3c662486f228",
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "expected_chunk_ids": [
+        "2c29f6f9-dad0-564b-8d9e-ba5452f25c77",
+        "e68d1681-61e9-588c-a3ac-2c3688f240a2"
+      ],
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6934,
+        "retrieved_count": 3,
+        "relevant_retrieved_count": 2,
+        "expected_relevant_count": 2,
+        "isolation_passed": true,
+        "leakage_count": 0,
+        "clarification_correct": true,
+        "rewrite_preserved": true
+      }
+    }
+  ],
+  "generation_summary": null,
+  "generation_cases": [],
+  "e2e_summary": null,
+  "e2e_cases": [],
+  "llm_judge": null,
+  "failed_cases": [
+    {
+      "case_id": "EVAL-ABBR-001",
+      "stage": "retrieval",
+      "category": "abbreviation_misspelling",
+      "failure_stage": "retrieval",
+      "failure_reasons": [
+        "Incomplete retrieval recall@3=0.5 (1/2 expected chunks)."
+      ],
+      "guardrail_flags": []
+    }
+  ],
+  "latency_summary": {
+    "retrieval_mean_ms": 33.11,
+    "retrieval_p50_ms": 29.45,
+    "retrieval_p95_ms": 53.55,
+    "retrieval_max_ms": 136.41,
+    "generation_mean_ms": 0.0,
+    "generation_p50_ms": 0.0,
+    "generation_p95_ms": 0.0,
+    "generation_max_ms": 0.0,
+    "total_wall_ms": 1527.68
+  },
+  "regression": null
+}

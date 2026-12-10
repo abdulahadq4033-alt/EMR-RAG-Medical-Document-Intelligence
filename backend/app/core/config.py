@@ -146,6 +146,31 @@ class Settings(BaseSettings):
     LLM_TEMPERATURE: float = Field(default=0.0, ge=0.0, le=1.0)
     PROMPT_VERSION: str = Field(default="grounded-emr-v1")
 
+    # Query rewriting and expansion (Task 17)
+    QUERY_REWRITE_ENABLED: bool = Field(default=True)
+    QUERY_REWRITE_STRATEGY: Literal["original_only", "rewritten_only", "dual_rrf"] = Field(
+        default="dual_rrf"
+    )
+    QUERY_REWRITE_USE_LLM: bool = Field(default=False)
+
+    # Hybrid retrieval mode (Task 18)
+    RETRIEVAL_MODE: Literal["hybrid", "dense_only", "sparse_only"] = Field(
+        default="hybrid"
+    )
+
+    # Cross-encoder reranking (Task 19 — configurable and disabled until benchmarked)
+    RERANKER_ENABLED: bool = Field(default=False)
+    RERANKER_MODEL_ID: str = Field(default="cross-encoder/ms-marco-MiniLM-L-6-v2")
+    RERANKER_MODEL_REVISION: str = Field(default="main")
+    RERANKER_LOCAL_FILES_ONLY: bool = Field(default=True)
+    RERANKER_CANDIDATE_K: int = Field(default=16, ge=1, le=50)
+    RERANKER_DEVICE: Literal["cpu"] = Field(default="cpu")
+
+    # Parent-child and context-aware retrieval (Task 20 — configurable until benchmarked)
+    PARENT_CHILD_RETRIEVAL_ENABLED: bool = Field(default=False)
+    CHILD_CHUNK_MAX_CHARS: int = Field(default=420, ge=150, le=1200)
+    CHILD_CHUNK_OVERLAP_CHARS: int = Field(default=60, ge=0, le=400)
+
     @model_validator(mode="after")
     def validate_chunk_budget(self) -> "Settings":
         if self.CHUNK_OVERLAP_CHARS >= self.CHUNK_MAX_CHARS:

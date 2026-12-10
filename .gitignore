@@ -238,3 +238,7 @@ frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
 !frontend/src/lib/
+
+# Ad-hoc RAG evaluation run reports (baselines & datasets remain tracked)
+backend/eval/reports/*.json
+backend/eval/reports/*.md

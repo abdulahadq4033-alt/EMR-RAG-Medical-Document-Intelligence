@@ -192,6 +192,11 @@ class DocumentChunkingService:
 
         persisted_ids: list[UUID] = []
         for s_chunk in structured_chunks:
+            enriched_meta = {
+                **dict(s_chunk.metadata),
+                "parent_document_id": str(version.document_id),
+                "document_version_id": str(version.id),
+            }
             chunk_row = existing_by_index.get(s_chunk.chunk_index)
             if chunk_row is not None:
                 chunk_row.text = s_chunk.text
@@ -202,7 +207,7 @@ class DocumentChunkingService:
                 chunk_row.char_offset_end = s_chunk.char_offset_end
                 chunk_row.section_heading = s_chunk.section_heading
                 chunk_row.chunker_version = s_chunk.chunker_version
-                chunk_row.chunk_metadata = dict(s_chunk.metadata)
+                chunk_row.chunk_metadata = enriched_meta
             else:
                 chunk_row = DocumentChunk(
                     id=uuid4(),
@@ -217,7 +222,7 @@ class DocumentChunkingService:
                     char_offset_end=s_chunk.char_offset_end,
                     section_heading=s_chunk.section_heading,
                     chunker_version=s_chunk.chunker_version,
-                    chunk_metadata=dict(s_chunk.metadata),
+                    chunk_metadata=enriched_meta,
                 )
                 self.db.add(chunk_row)
                 self.db.flush()

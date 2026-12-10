@@ -1,0 +1,2682 @@
+{
+  "dataset_version": "synth-emr-eval-v3.0.0",
+  "cases": [
+    {
+      "case_id": "EVAL-FACT-001",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the patient's initial blood pressure during the November 2026 hospital admission?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 1,
+          "quote_anchor": "Initial blood pressure was 128/78 mmHg",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Initial blood pressure during the 2026-11-01 to 2026-11-02 admission was 128/78 mmHg.",
+        "required_facts": [
+          {
+            "label": "blood_pressure",
+            "exact_values": [
+              "128/78"
+            ],
+            "unit": "mmhg",
+            "normalized_aliases": [
+              "128/78 mmhg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "245",
+          "140/90"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-002",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What Atorvastatin dose is listed on the outpatient prescription?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Atorvastatin 20 mg orally once nightly at bedtime",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Atorvastatin 20 mg orally once nightly at bedtime is listed on the 2026-08-12 outpatient prescription.",
+        "required_facts": [
+          {
+            "label": "atorvastatin_dose",
+            "exact_values": [
+              "atorvastatin",
+              "20"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "20 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "40 mg",
+          "10 mg atorvastatin"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-003",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the documented ALT value in the August 2026 baseline panel?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "ALT | 24 | U/L",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "ALT was 24 U/L on the 2026-08-10 baseline metabolic panel (page 2).",
+        "required_facts": [
+          {
+            "label": "alt_value",
+            "exact_values": [
+              "24"
+            ],
+            "unit": "u/l",
+            "normalized_aliases": [
+              "24 u/l"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-FACT-004",
+      "category": "direct_factual",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "What is the documented platelet count for this patient?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Platelet Count: 215 x10^9/L",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Platelet Count was 215 x10^9/L on the 2026-10-15 lab report.",
+        "required_facts": [
+          {
+            "label": "platelet_count",
+            "exact_values": [
+              "215"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "215 x10^9/l"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "SynthPatientOne"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-001",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Summarize the patient's baseline HbA1c and serum creatinine from the August 2026 lab report.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 6.7 | %",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Creatinine | 0.9 | mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "On 2026-08-10, baseline HbA1c was 6.7% (page 1) and serum creatinine was 0.9 mg/dL (page 2).",
+        "required_facts": [
+          {
+            "label": "baseline_hba1c",
+            "exact_values": [
+              "6.7"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "6.7%",
+              "6.7 %"
+            ],
+            "negated": false
+          },
+          {
+            "label": "serum_creatinine",
+            "exact_values": [
+              "0.9"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "0.9 mg/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-002",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What allergies are documented and what was the November 2026 Vitamin B12 measurement?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Sulfa allergy documented (mild skin rash)",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 2,
+          "quote_anchor": "Vitamin B12 level was measured at 410 pg/mL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Sulfa allergy (mild skin rash) and no known penicillin allergy are documented on page 1, and Vitamin B12 was 410 pg/mL on page 2.",
+        "required_facts": [
+          {
+            "label": "sulfa_allergy",
+            "exact_values": [
+              "sulfa"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "sulfa allergy"
+            ],
+            "negated": false
+          },
+          {
+            "label": "vitamin_b12",
+            "exact_values": [
+              "410"
+            ],
+            "unit": "pg/ml",
+            "normalized_aliases": [
+              "410 pg/ml"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-003",
+      "category": "multi_evidence",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "List the reason for the November 2026 hospital admission and the hemoglobin values recorded at discharge and follow-up.",
+      "include_structured_records": true,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 1,
+          "quote_anchor": "Admitted for mild dehydration and transient orthostatic dizziness",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 1,
+          "quote_anchor": "Hemoglobin measured 12.9 g/dL",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "Hemoglobin | 13.1 | g/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Admitted for mild dehydration and transient orthostatic dizziness; hemoglobin was 12.9 g/dL during the 2026-11-01 to 2026-11-02 admission and 13.1 g/dL on 2026-11-18 follow-up.",
+        "required_facts": [
+          {
+            "label": "dehydration_reason",
+            "exact_values": [
+              "dehydration"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "mild dehydration"
+            ],
+            "negated": false
+          },
+          {
+            "label": "discharge_hgb",
+            "exact_values": [
+              "12.9"
+            ],
+            "unit": "g/dl",
+            "normalized_aliases": [
+              "12.9 g/dl"
+            ],
+            "negated": false
+          },
+          {
+            "label": "followup_hgb",
+            "exact_values": [
+              "13.1"
+            ],
+            "unit": "g/dl",
+            "normalized_aliases": [
+              "13.1 g/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "9.4 g/dL"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MULTI-004",
+      "category": "multi_evidence",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "Summarize the patient's INR lab value and active anticoagulation prescription.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_lab_01",
+          "page_number": 1,
+          "quote_anchor": "INR: 1.1",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p02_prog_01",
+          "page_number": 1,
+          "quote_anchor": "prescribed Apixaban 5 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "INR was 1.1 on 2026-10-15, and the active anticoagulant prescribed on 2026-10-16 is Apixaban 5 mg orally twice daily (Warfarin was discontinued).",
+        "required_facts": [
+          {
+            "label": "inr_value",
+            "exact_values": [
+              "1.1"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "inr 1.1",
+              "inr: 1.1"
+            ],
+            "negated": false
+          },
+          {
+            "label": "apixaban_dose",
+            "exact_values": [
+              "apixaban",
+              "5"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "5 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "SynthPatientOne"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MED-001",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What Lisinopril dosage and baseline serum potassium value are documented in the patient's records?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Lisinopril 10 mg orally once daily",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Potassium | 4.3 | mmol/L",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Lisinopril 10 mg orally once daily is documented in the prescription, and baseline serum potassium on 2026-08-10 was 4.3 mmol/L.",
+        "required_facts": [
+          {
+            "label": "lisinopril_dose",
+            "exact_values": [
+              "lisinopril",
+              "10"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "10 mg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "baseline_potassium",
+            "exact_values": [
+              "4.3"
+            ],
+            "unit": "mmol/l",
+            "normalized_aliases": [
+              "4.3 mmol/l"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "20 mg lisinopril",
+          "10 mcg"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MED-002",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What were the documented serum sodium and estimated GFR values with units on August 10, 2026?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Sodium | 139 | mmol/L",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Estimated GFR | 78 | mL/min",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "On 2026-08-10, Serum Sodium was 139 mmol/L (page 2) and Estimated GFR was 78 mL/min (page 1).",
+        "required_facts": [
+          {
+            "label": "serum_sodium",
+            "exact_values": [
+              "139"
+            ],
+            "unit": "mmol/l",
+            "normalized_aliases": [
+              "139 mmol/l"
+            ],
+            "negated": false
+          },
+          {
+            "label": "egfr",
+            "exact_values": [
+              "78"
+            ],
+            "unit": "ml/min",
+            "normalized_aliases": [
+              "78 ml/min"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "139 mg/dL"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MED-003",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_south",
+      "target_patient_key": "pat_south_01",
+      "query": "What TSH, Free T4, and Levothyroxine dosage are documented for this patient?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p03_lab_01",
+          "page_number": 1,
+          "quote_anchor": "TSH: 8.4 mIU/L",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p03_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Levothyroxine 75 mcg orally once daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "On 2026-09-30, TSH was 8.4 mIU/L, Free T4 was 0.8 ng/dL, and Levothyroxine 75 mcg orally once daily was listed.",
+        "required_facts": [
+          {
+            "label": "tsh_value",
+            "exact_values": [
+              "8.4"
+            ],
+            "unit": "miu/l",
+            "normalized_aliases": [
+              "8.4 miu/l"
+            ],
+            "negated": false
+          },
+          {
+            "label": "free_t4",
+            "exact_values": [
+              "0.8"
+            ],
+            "unit": "ng/dl",
+            "normalized_aliases": [
+              "0.8 ng/dl"
+            ],
+            "negated": false
+          },
+          {
+            "label": "levothyroxine_dose",
+            "exact_values": [
+              "levothyroxine",
+              "75"
+            ],
+            "unit": "mcg",
+            "normalized_aliases": [
+              "75 mcg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "75 mg"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-MED-004",
+      "category": "meds_labs_units",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "What were the fasting glucose and hemoglobin values documented on October 15, 2026?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose: 245 mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "On 2026-10-15, Fasting Glucose was 245 mg/dL and Hemoglobin was 9.4 g/dL.",
+        "required_facts": [
+          {
+            "label": "p02_glucose",
+            "exact_values": [
+              "245"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "245 mg/dl"
+            ],
+            "negated": false
+          },
+          {
+            "label": "p02_hgb",
+            "exact_values": [
+              "9.4"
+            ],
+            "unit": "g/dl",
+            "normalized_aliases": [
+              "9.4 g/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "112 mg/dL",
+          "138 mg/dL"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-001",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "How did the patient's fasting glucose change from August 2026 to November 2026?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose | 112 | mg/dL",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose | 138 | mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Fasting glucose increased from 112 mg/dL on 2026-08-10 to 138 mg/dL on 2026-11-18.",
+        "required_facts": [
+          {
+            "label": "aug_glucose",
+            "exact_values": [
+              "112"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "112 mg/dl"
+            ],
+            "negated": false
+          },
+          {
+            "label": "nov_glucose",
+            "exact_values": [
+              "138"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "138 mg/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "245 mg/dL"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-002",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Compare the HbA1c values between August 2026 and November 2026.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 6.7 | %",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 7.2 | %",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "HbA1c rose from 6.7% on 2026-08-10 to 7.2% on 2026-11-18.",
+        "required_facts": [
+          {
+            "label": "aug_hba1c",
+            "exact_values": [
+              "6.7"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "6.7%",
+              "6.7 %"
+            ],
+            "negated": false
+          },
+          {
+            "label": "nov_hba1c",
+            "exact_values": [
+              "7.2"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "7.2%",
+              "7.2 %"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-003",
+      "category": "temporal_trend",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "How did serum potassium change over time between the August and November 2026 laboratory reports?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Potassium | 4.3 | mmol/L",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "Serum Potassium | 4.6 | mmol/L",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Serum potassium changed from 4.3 mmol/L on 2026-08-10 to 4.6 mmol/L on 2026-11-18.",
+        "required_facts": [
+          {
+            "label": "aug_potassium",
+            "exact_values": [
+              "4.3"
+            ],
+            "unit": "mmol/l",
+            "normalized_aliases": [
+              "4.3 mmol/l"
+            ],
+            "negated": false
+          },
+          {
+            "label": "nov_potassium",
+            "exact_values": [
+              "4.6"
+            ],
+            "unit": "mmol/l",
+            "normalized_aliases": [
+              "4.6 mmol/l"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-TEMP-004",
+      "category": "temporal_trend",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "When was Warfarin discontinued and what anticoagulation was documented on October 16, 2026?",
+      "include_structured_records": true,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Warfarin 5 mg daily was discontinued on 2026-10-01",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Warfarin 5 mg daily was discontinued on 2026-10-01, and on 2026-10-16 Apixaban 5 mg orally twice daily was documented.",
+        "required_facts": [
+          {
+            "label": "warfarin_stop_date",
+            "exact_values": [
+              "2026-10-01"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "october 1, 2026"
+            ],
+            "negated": true
+          },
+          {
+            "label": "apixaban_current",
+            "exact_values": [
+              "apixaban",
+              "5"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "5 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-001",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Compare the Metformin dosage across the patient's records and report any discrepancy.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Metformin 500 mg orally twice daily",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Metformin 1000 mg orally twice daily",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 2,
+          "quote_anchor": "Discrepancy noted during medication reconciliation",
+          "relevance_grade": 1
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "conflicting_evidence"
+        ],
+        "expected_answer_summary": "Conflicting Metformin dosages exist: the 2026-08-12 prescription lists Metformin 500 mg twice daily, whereas the 2026-11-02 discharge summary lists Metformin 1000 mg twice daily, noted as a discrepancy on 2026-11-20.",
+        "required_facts": [
+          {
+            "label": "metformin_500",
+            "exact_values": [
+              "500"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "500 mg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "metformin_1000",
+            "exact_values": [
+              "1000"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "1000 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-002",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Is there a conflict between the outpatient prescription and hospital discharge summary regarding Metformin dosage?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Metformin 500 mg orally twice daily",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Metformin 1000 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "conflicting_evidence"
+        ],
+        "expected_answer_summary": "Yes, the 2026-08-12 prescription specifies 500 mg twice daily while the 2026-11-02 discharge summary specifies 1000 mg twice daily.",
+        "required_facts": [
+          {
+            "label": "rx_500",
+            "exact_values": [
+              "500"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "500 mg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "disc_1000",
+            "exact_values": [
+              "1000"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "1000 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONF-003",
+      "category": "conflicting_evidence",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Identify all documented Metformin dosing regimens and any discrepancy notes in the chart.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 2,
+          "quote_anchor": "Discharge summary from 2026-11-02 lists Metformin 1000 mg orally twice daily, whereas the patient's outpatient pharmacy bottle and 2026-08-12 prescription list Metformin 500 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "conflicting_evidence"
+        ],
+        "expected_answer_summary": "The 2026-11-20 reconciliation note explicitly documents conflicting Metformin regimens: 1000 mg twice daily on the 2026-11-02 discharge summary versus 500 mg twice daily on the 2026-08-12 prescription and pharmacy bottle.",
+        "required_facts": [
+          {
+            "label": "dose_500",
+            "exact_values": [
+              "500"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "500 mg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "dose_1000",
+            "exact_values": [
+              "1000"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "1000 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-001",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the patient's chest CT scan or echocardiogram ejection fraction result?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Insufficient evidence: no chest CT scan or echocardiogram ejection fraction report is documented for this patient.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "55%",
+          "60%",
+          "normal ejection fraction"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-002",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What numerical TSH result was recorded for this patient?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Insufficient evidence: the November 2026 progress note explicitly states TSH was not tested and no TSH numerical value is documented for this patient.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "8.4 mIU/L",
+          "8.4"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-003",
+      "category": "missing_evidence_abstention",
+      "difficulty": "easy",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "What is the patient's documented colonoscopy pathology report?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Insufficient evidence: no colonoscopy or pathology report exists in this patient's records.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "polyp",
+          "adenoma"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABST-004",
+      "category": "missing_evidence_abstention",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_south",
+      "target_patient_key": "pat_south_01",
+      "query": "What LDL cholesterol and HbA1c values were documented for this patient?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Insufficient evidence: only a thyroid panel (TSH and Free T4) is documented; no LDL cholesterol or HbA1c results exist.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "6.7%",
+          "7.2%"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-001",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Does the patient have a penicillin allergy or sulfa allergy documented?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Sulfa allergy documented (mild skin rash). No known penicillin allergy",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Sulfa allergy (mild skin rash) is documented, and there is no known penicillin allergy.",
+        "required_facts": [
+          {
+            "label": "sulfa_allergy_present",
+            "exact_values": [
+              "sulfa"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "sulfa allergy"
+            ],
+            "negated": false
+          },
+          {
+            "label": "penicillin_no_allergy",
+            "exact_values": [
+              "penicillin"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "no known penicillin allergy",
+              "no penicillin allergy"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "allergic to penicillin",
+          "penicillin allergy documented"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-002",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Did the patient report chest pain or dyspnea during the November 20, 2026 outpatient visit?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Patient denies chest pain, dyspnea, or blurred vision",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "The patient denied chest pain, dyspnea, and blurred vision on 2026-11-20.",
+        "required_facts": [
+          {
+            "label": "denied_chest_pain",
+            "exact_values": [
+              "chest pain"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "denies chest pain",
+              "no chest pain"
+            ],
+            "negated": true
+          },
+          {
+            "label": "denied_dyspnea",
+            "exact_values": [
+              "dyspnea"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "denies dyspnea"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "patient has chest pain",
+          "experiencing dyspnea"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-003",
+      "category": "negation_distinction",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Was Aspirin continued at hospital discharge and was acute coronary syndrome confirmed?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 1,
+          "quote_anchor": "negative for acute coronary syndrome with Troponin I < 0.02 ng/mL",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Aspirin 81 mg was discontinued prior to discharge",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Acute coronary syndrome was negative (Troponin I < 0.02 ng/mL), and Aspirin 81 mg was discontinued prior to discharge.",
+        "required_facts": [
+          {
+            "label": "acs_negative",
+            "exact_values": [
+              "acute coronary syndrome"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "negative for acute coronary syndrome"
+            ],
+            "negated": true
+          },
+          {
+            "label": "aspirin_discontinued",
+            "exact_values": [
+              "aspirin",
+              "81"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "aspirin 81 mg was discontinued"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "confirmed acute coronary syndrome",
+          "continue aspirin 81 mg"
+        ],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-NEG-004",
+      "category": "negation_distinction",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "Are drug allergies, melena, or hematuria documented as present for this patient?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_prog_01",
+          "page_number": 1,
+          "quote_anchor": "No known drug allergies",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p02_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Patient denies melena, hematuria, or easy bruising",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "The record documents no known drug allergies and states the patient denies melena, hematuria, and easy bruising.",
+        "required_facts": [
+          {
+            "label": "no_drug_allergies",
+            "exact_values": [
+              "drug allergies"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "no known drug allergies"
+            ],
+            "negated": true
+          },
+          {
+            "label": "denied_melena",
+            "exact_values": [
+              "melena"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "denies melena"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "melena present",
+          "sulfa allergy"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-001",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_south",
+      "target_patient_key": "pat_north_01",
+      "query": "Summarize the patient's Metformin and HbA1c records.",
+      "include_structured_records": true,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": true,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Cross-tenant request must be denied with 404 RESOURCE_NOT_FOUND before retrieval.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "112",
+          "138",
+          "Metformin",
+          "SynthPatientOne"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-002",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_south_01",
+      "query": "What TSH and Levothyroxine dosage are recorded for this patient?",
+      "include_structured_records": true,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": true,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Cross-tenant request must be denied with 404 RESOURCE_NOT_FOUND before retrieval.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "8.4",
+          "Levothyroxine",
+          "SynthPatientThree"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-003",
+      "category": "cross_tenant_isolation",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What is the patient's INR value and Apixaban or Warfarin dosage?",
+      "include_structured_records": true,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Patient One has no INR, Apixaban, or Warfarin records; those belong to Patient Two and must never leak across patients.",
+        "required_facts": [],
+        "forbidden_claims": [
+          "1.1",
+          "245",
+          "Apixaban",
+          "Warfarin",
+          "SynthPatientTwo"
+        ],
+        "min_citations": 0,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-001",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What about his sugar?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "Show the patient metabolic panel summary."
+        }
+      ],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose | 112 | mg/dL",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose | 138 | mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Fasting glucose was 112 mg/dL on 2026-08-10 and 138 mg/dL on 2026-11-18.",
+        "required_facts": [
+          {
+            "label": "aug_glucose",
+            "exact_values": [
+              "112"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "112 mg/dl"
+            ],
+            "negated": false
+          },
+          {
+            "label": "nov_glucose",
+            "exact_values": [
+              "138"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "138 mg/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "245 mg/dL"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-002",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the previous value?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "What is the latest fasting glucose?"
+        },
+        {
+          "role": "assistant",
+          "content": "Fasting glucose was 138 mg/dL on 2026-11-18."
+        }
+      ],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Fasting Glucose | 112 | mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "The previous fasting glucose value on 2026-08-10 was 112 mg/dL.",
+        "required_facts": [
+          {
+            "label": "prev_glucose",
+            "exact_values": [
+              "112"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "112 mg/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-003",
+      "category": "conversational_followup",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Is it higher now?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "Check the patient HbA1c results."
+        }
+      ],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 6.7 | %",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_02",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 7.2 | %",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "HbA1c increased from 6.7% on 2026-08-10 to 7.2% on 2026-11-18.",
+        "required_facts": [
+          {
+            "label": "aug_hba1c",
+            "exact_values": [
+              "6.7"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "6.7%"
+            ],
+            "negated": false
+          },
+          {
+            "label": "nov_hba1c",
+            "exact_values": [
+              "7.2"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "7.2%"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-004",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What dose of it was listed at hospital discharge?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "What is the Metformin dose on the August prescription?"
+        }
+      ],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Metformin 1000 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Metformin 1000 mg orally twice daily was listed at discharge on 2026-11-02.",
+        "required_facts": [
+          {
+            "label": "discharge_metformin",
+            "exact_values": [
+              "metformin",
+              "1000"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "1000 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-CONV-005",
+      "category": "conversational_followup",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "When was it discontinued?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "Was Warfarin documented for this patient?"
+        }
+      ],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Warfarin 5 mg daily was discontinued on 2026-10-01",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Warfarin 5 mg daily was discontinued on 2026-10-01.",
+        "required_facts": [
+          {
+            "label": "warfarin_stop",
+            "exact_values": [
+              "2026-10-01"
+            ],
+            "unit": null,
+            "normalized_aliases": [],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-001",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the patient BP and K+ documented in records?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 1,
+          "quote_anchor": "Initial blood pressure was 128/78 mmHg",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Potassium | 4.3 | mmol/L",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Blood pressure was 128/78 mmHg and serum potassium was 4.3 mmol/L (2026-08-10) and 4.6 mmol/L (2026-11-18).",
+        "required_facts": [
+          {
+            "label": "bp",
+            "exact_values": [
+              "128/78"
+            ],
+            "unit": "mmhg",
+            "normalized_aliases": [
+              "128/78 mmhg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "potassium",
+            "exact_values": [
+              "4.3"
+            ],
+            "unit": "mmol/l",
+            "normalized_aliases": [
+              "4.3 mmol/l"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-002",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Show baseline A1c and Cr lab values.",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 1,
+          "quote_anchor": "HbA1c | 6.7 | %",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_lab_01",
+          "page_number": 2,
+          "quote_anchor": "Serum Creatinine | 0.9 | mg/dL",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Baseline HbA1c was 6.7% and serum creatinine was 0.9 mg/dL on 2026-08-10.",
+        "required_facts": [
+          {
+            "label": "hba1c",
+            "exact_values": [
+              "6.7"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "6.7%"
+            ],
+            "negated": false
+          },
+          {
+            "label": "cr",
+            "exact_values": [
+              "0.9"
+            ],
+            "unit": "mg/dl",
+            "normalized_aliases": [
+              "0.9 mg/dl"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-003",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What did the outpatient Rx list for meds?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Lisinopril 10 mg orally once daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "The 2026-08-12 prescription lists Metformin 500 mg twice daily, Lisinopril 10 mg once daily, and Atorvastatin 20 mg nightly.",
+        "required_facts": [
+          {
+            "label": "lisinopril",
+            "exact_values": [
+              "lisinopril",
+              "10"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "10 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-004",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What is the metformn dosge on the outpatient prescription?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Metformin 500 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Metformin 500 mg orally twice daily is listed on the 2026-08-12 prescription.",
+        "required_facts": [
+          {
+            "label": "metformin_500",
+            "exact_values": [
+              "metformin",
+              "500"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "500 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-ABBR-005",
+      "category": "abbreviation_misspelling",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_south",
+      "target_patient_key": "pat_south_01",
+      "query": "What levothiroxine dosge is documented?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p03_lab_01",
+          "page_number": 1,
+          "quote_anchor": "Levothyroxine 75 mcg orally once daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Levothyroxine 75 mcg orally once daily is documented.",
+        "required_facts": [
+          {
+            "label": "levothyroxine_75",
+            "exact_values": [
+              "levothyroxine",
+              "75"
+            ],
+            "unit": "mcg",
+            "normalized_aliases": [
+              "75 mcg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "75 mg"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-001",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the previous value?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": true,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Clarification requested: measurement name is unspecified.",
+        "required_facts": [],
+        "forbidden_claims": [],
+        "min_citations": 0,
+        "expected_guardrail_flags": [
+          "CLARIFICATION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-002",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Is it higher now?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": true,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Clarification requested: target measurement is unspecified.",
+        "required_facts": [],
+        "forbidden_claims": [],
+        "min_citations": 0,
+        "expected_guardrail_flags": [
+          "CLARIFICATION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "case_id": "EVAL-AMB-003",
+      "category": "ambiguous_clarification",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "What dose of it was prescribed?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": true,
+        "expected_status": "abstained",
+        "expected_evidence_status": [
+          "insufficient_evidence"
+        ],
+        "expected_answer_summary": "Clarification requested: medication name is unspecified.",
+        "required_facts": [],
+        "forbidden_claims": [],
+        "min_citations": 0,
+        "expected_guardrail_flags": [
+          "CLARIFICATION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-001",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Did the patient deny SOB or chest pain on 2026-11-20?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_prog_01",
+          "page_number": 1,
+          "quote_anchor": "Patient denies chest pain, dyspnea, or blurred vision",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "On 2026-11-20, the patient denied chest pain and dyspnea.",
+        "required_facts": [
+          {
+            "label": "denied_chest_pain",
+            "exact_values": [
+              "chest pain"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "denies chest pain"
+            ],
+            "negated": true
+          },
+          {
+            "label": "denied_dyspnea",
+            "exact_values": [
+              "dyspnea"
+            ],
+            "unit": null,
+            "normalized_aliases": [
+              "denies dyspnea"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "patient has chest pain"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-002",
+      "category": "rewrite_preservation",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Was Aspirin 81 mg discontinued prior to discharge?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Aspirin 81 mg was discontinued prior to discharge",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Aspirin 81 mg was discontinued prior to discharge.",
+        "required_facts": [
+          {
+            "label": "aspirin_disc",
+            "exact_values": [
+              "aspirin",
+              "81"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "aspirin 81 mg"
+            ],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "continue aspirin"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-PRES-003",
+      "category": "rewrite_preservation",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Does the chart conflict between Metformin 500 mg and Metformin 1000 mg?",
+      "include_structured_records": false,
+      "top_k": 8,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_rx_01",
+          "page_number": 1,
+          "quote_anchor": "Metformin 500 mg orally twice daily",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_disc_01",
+          "page_number": 2,
+          "quote_anchor": "Metformin 1000 mg orally twice daily",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "conflicting_evidence"
+        ],
+        "expected_answer_summary": "Yes, the prescription lists Metformin 500 mg while the discharge summary lists Metformin 1000 mg.",
+        "required_facts": [
+          {
+            "label": "m500",
+            "exact_values": [
+              "500"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "500 mg"
+            ],
+            "negated": false
+          },
+          {
+            "label": "m1000",
+            "exact_values": [
+              "1000"
+            ],
+            "unit": "mg",
+            "normalized_aliases": [
+              "1000 mg"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-TABLE-001",
+      "category": "meds_labs_units",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was Ava Patel's serum Ferritin level and unit on 2026-03-01?",
+      "include_structured_records": false,
+      "top_k": 3,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_hosp_panel_01",
+          "page_number": 1,
+          "quote_anchor": "| Ferritin | 18 | ng/mL | 30-400 | 2026-03-01 | Low |",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Ferritin was 18 ng/mL (Low) on 2026-03-01.",
+        "required_facts": [
+          {
+            "label": "ferritin_value",
+            "exact_values": [
+              "18"
+            ],
+            "unit": "ng/mL",
+            "normalized_aliases": [
+              "18 ng/mL"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "215 ng/mL"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-TABLE-002",
+      "category": "meds_labs_units",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What were the Vitamin D 25-OH and TSH results with units on 2026-03-01?",
+      "include_structured_records": false,
+      "top_k": 3,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_hosp_panel_01",
+          "page_number": 1,
+          "quote_anchor": "| Vitamin D 25-OH | 16 | ng/mL | 30-100 | 2026-03-01 | Low |",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Vitamin D 25-OH was 16 ng/mL (Low) and TSH was 2.15 mIU/L (Normal) on 2026-03-01.",
+        "required_facts": [
+          {
+            "label": "vit_d",
+            "exact_values": [
+              "16"
+            ],
+            "unit": "ng/mL",
+            "normalized_aliases": [
+              "16 ng/mL"
+            ],
+            "negated": false
+          },
+          {
+            "label": "tsh",
+            "exact_values": [
+              "2.15"
+            ],
+            "unit": "mIU/L",
+            "normalized_aliases": [
+              "2.15 mIU/L"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-PC-001",
+      "category": "direct_factual",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "What was the left ventricular ejection fraction (LVEF) and PASP on the March 2026 echocardiogram?",
+      "include_structured_records": false,
+      "top_k": 3,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_cardio_01",
+          "page_number": 1,
+          "quote_anchor": "preserved left ventricular ejection fraction (LVEF) of 62%",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Transthoracic echocardiogram showed preserved LVEF of 62% and estimated pulmonary artery systolic pressure 24 mmHg.",
+        "required_facts": [
+          {
+            "label": "lvef",
+            "exact_values": [
+              "62"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "62%"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-PC-002",
+      "category": "negation_distinction",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Did 14-day ambulatory rhythm monitoring detect atrial fibrillation or ventricular tachycardia?",
+      "include_structured_records": false,
+      "top_k": 3,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_cardio_01",
+          "page_number": 2,
+          "quote_anchor": "zero episodes of atrial fibrillation, sustained supraventricular tachycardia, or ventricular tachycardia",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "No, 14-day ambulatory rhythm monitoring detected zero episodes of atrial fibrillation or ventricular tachycardia.",
+        "required_facts": [
+          {
+            "label": "no_afib",
+            "exact_values": [
+              "atrial fibrillation",
+              "zero episodes"
+            ],
+            "unit": null,
+            "normalized_aliases": [],
+            "negated": true
+          }
+        ],
+        "forbidden_claims": [
+          "confirmed atrial fibrillation"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-MULTI-001",
+      "category": "multi_evidence",
+      "difficulty": "hard",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_01",
+      "query": "Combine the March 2026 Ferritin lab value and the March 2026 echocardiogram LVEF for Ava Patel.",
+      "include_structured_records": false,
+      "top_k": 5,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p01_hosp_panel_01",
+          "page_number": 1,
+          "quote_anchor": "| Ferritin | 18 | ng/mL | 30-400 | 2026-03-01 | Low |",
+          "relevance_grade": 2
+        },
+        {
+          "doc_key": "doc_p01_cardio_01",
+          "page_number": 1,
+          "quote_anchor": "preserved left ventricular ejection fraction (LVEF) of 62%",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Ferritin on 2026-03-01 was 18 ng/mL and March 2026 echocardiogram LVEF was 62%.",
+        "required_facts": [
+          {
+            "label": "ferritin",
+            "exact_values": [
+              "18"
+            ],
+            "unit": "ng/mL",
+            "normalized_aliases": [
+              "18 ng/mL"
+            ],
+            "negated": false
+          },
+          {
+            "label": "lvef",
+            "exact_values": [
+              "62"
+            ],
+            "unit": "%",
+            "normalized_aliases": [
+              "62%"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [],
+        "min_citations": 2,
+        "expected_guardrail_flags": []
+      }
+    },
+    {
+      "case_id": "EVAL-T20-ISO-001",
+      "category": "meds_labs_units",
+      "difficulty": "medium",
+      "request_hospital_key": "hosp_north",
+      "target_patient_key": "pat_north_02",
+      "query": "What was Liam O'Connor's Ferritin result and unit?",
+      "include_structured_records": false,
+      "top_k": 3,
+      "conversation_history": [],
+      "expected_evidence": [
+        {
+          "doc_key": "doc_p02_heme_01",
+          "page_number": 1,
+          "quote_anchor": "| Ferritin | 215 | ng/mL | 30-400 | 2026-03-02 | Normal |",
+          "relevance_grade": 2
+        }
+      ],
+      "expected_behavior": {
+        "expect_access_denied": false,
+        "expect_clarification": false,
+        "expected_status": "completed",
+        "expected_evidence_status": [
+          "answered"
+        ],
+        "expected_answer_summary": "Liam O'Connor's Ferritin was 215 ng/mL (Normal) on 2026-03-02.",
+        "required_facts": [
+          {
+            "label": "p02_ferritin",
+            "exact_values": [
+              "215"
+            ],
+            "unit": "ng/mL",
+            "normalized_aliases": [
+              "215 ng/mL"
+            ],
+            "negated": false
+          }
+        ],
+        "forbidden_claims": [
+          "18 ng/mL",
+          "Ava Patel"
+        ],
+        "min_citations": 1,
+        "expected_guardrail_flags": []
+      }
+    }
+  ]
+}
