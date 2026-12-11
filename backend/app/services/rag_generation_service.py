@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 import hashlib
 import logging
+import re
 import time
 from uuid import UUID, uuid4
 
@@ -38,6 +39,7 @@ from app.rag.generation.schemas import (
     validate_draft_generation_output,
 )
 from app.rag.retrieval.rewriter import ConversationTurn, QueryRewriteResult
+from app.rag.retrieval.structured import calculate_age_years
 from app.rag.validation.citation_resolver import (
     ServerCitationResolver,
     VerifiedCitation,
@@ -66,6 +68,107 @@ class QueryExecutionResult:
 
 class GroundedGenerationService:
     """Coordinates authorized retrieval, context assembly, generation, and persistence."""
+
+    @staticmethod
+    def _build_deterministic_demographic_draft(
+        *,
+        question: str,
+        structured_records: Sequence[object],
+    ) -> DraftGenerationOutput | None:
+        """Resolve patient demographic queries directly from authorized structured Patient data."""
+        patient_rec = next(
+            (r for r in structured_records if getattr(r, "record_type", None) == "patient"),
+            None,
+        )
+        if patient_rec is None:
+            return None
+
+        data: dict[str, object] = getattr(patient_rec, "data", {}) or {}
+        record_id = getattr(patient_rec, "record_id")
+        ref = DraftStructuredReference(record_type="patient", record_id=record_id)
+
+        dob_raw = data.get("date_of_birth")
+        ref_date_raw = data.get("age_reference_date")
+        age_years = data.get("calculated_age_years")
+        if age_years is None and dob_raw:
+            age_years = calculate_age_years(str(dob_raw))
+
+        q_low = question.lower()
+        asks_age = bool(re.search(r"\b(age|how\s+old|years\s+old)\b", q_low))
+        asks_dob = bool(re.search(r"\b(date\s+of\s+birth|dob|birth\s*date|birthday)\b", q_low))
+        asks_sex = bool(re.search(r"\b(sex|gender)\b", q_low))
+        asks_mrn = bool(re.search(r"\b(mrn|medical\s+record\s+number)\b", q_low))
+        asks_name = bool(re.search(r"\b(name)\b", q_low))
+        asks_general = not any((asks_age, asks_dob, asks_sex, asks_mrn, asks_name))
+
+        parts: list[str] = []
+        limits: list[str] = []
+
+        if asks_age or asks_general:
+            if age_years is not None and dob_raw:
+                basis = data.get("age_basis")
+                ref_label = (
+                    f"as of encounter date {ref_date_raw}"
+                    if basis == "encounter_date" and ref_date_raw
+                    else (f"as of {ref_date_raw}" if ref_date_raw else "calculated from date of birth")
+                )
+                parts.append(
+                    f"Patient age is {age_years} years (calculated from date of birth {dob_raw}, {ref_label})."
+                )
+            elif asks_age and not any((asks_dob, asks_sex, asks_mrn, asks_name)):
+                return DraftGenerationOutput(
+                    evidence_status="insufficient_evidence",
+                    answer="Unable to determine patient age because a valid date of birth is not available in the patient record.",
+                    limitations=[
+                        "Patient date_of_birth is missing or invalid in structured EMR records; age was not inferred from other clinical text."
+                    ],
+                    citations=[],
+                    structured_references=[ref],
+                )
+            else:
+                limits.append("Valid date_of_birth is not available to calculate age.")
+
+        if asks_dob or asks_general:
+            if dob_raw:
+                parts.append(f"Date of birth: {dob_raw}.")
+            else:
+                limits.append("Date of birth is not available in the structured patient record.")
+
+        if asks_sex or asks_general:
+            sex_val = data.get("sex")
+            if sex_val:
+                parts.append(f"Documented sex: {sex_val}.")
+            else:
+                limits.append("Patient sex is not available in the structured patient record.")
+
+        if asks_name or asks_general:
+            first = str(data.get("first_name") or "").strip()
+            last = str(data.get("last_name") or "").strip()
+            full_name = f"{first} {last}".strip()
+            if full_name:
+                parts.append(f"Patient name: {full_name}.")
+
+        if asks_mrn or asks_general:
+            mrn = data.get("medical_record_number")
+            if mrn:
+                parts.append(f"Medical record number (MRN): {mrn}.")
+
+        if not parts:
+            return DraftGenerationOutput(
+                evidence_status="insufficient_evidence",
+                answer="Requested patient demographic information is not available in the structured patient record.",
+                limitations=limits or ["No matching demographic fields found."],
+                citations=[],
+                structured_references=[ref],
+            )
+
+        return DraftGenerationOutput(
+            evidence_status="partial_evidence" if limits else "answered",
+            answer=" ".join(parts),
+            limitations=limits,
+            citations=[],
+            structured_references=[ref],
+        )
 
     def __init__(
         self,
@@ -257,114 +360,172 @@ class GroundedGenerationService:
         context = assemble_rag_context(
             bundle, max_context_chars=self.settings.LLM_MAX_CONTEXT_CHARS
         )
-        gen_request = GenerationRequest(
-            system_prompt=GROUNDED_SYSTEM_PROMPT,
-            user_prompt=build_grounded_user_prompt(
-                question=bundle.plan.normalized_question,
-                formatted_context=context.formatted_text,
-            ),
-            max_tokens=self.settings.LLM_MAX_TOKENS,
-            temperature=self.settings.LLM_TEMPERATURE,
-            timeout_seconds=self.settings.LLM_TIMEOUT_SECONDS,
-            response_schema=DraftGenerationOutput.model_json_schema(),
-        )
-
         gen_started = time.perf_counter()
-        try:
-            gen_response = self.model_gateway.generate(gen_request)
-            draft = validate_draft_generation_output(
-                gen_response.structured_payload
-                if gen_response.structured_payload is not None
-                else gen_response.raw_text
+        demographic_draft = (
+            self._build_deterministic_demographic_draft(
+                question=bundle.plan.normalized_question,
+                structured_records=bundle.structured_records,
             )
-        except (ModelTimeoutError, ModelUnavailableError) as exc:
-            gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
-            metrics_registry.record_rag_generation(
-                provider=meta.provider,
-                status="failed",
-                evidence_status="insufficient_evidence",
-                duration_ms=gen_duration_ms,
+            if bundle.plan.task_type == "demographic_lookup"
+            else None
+        )
+        if demographic_draft is not None:
+            draft = demographic_draft
+        else:
+            gen_request = GenerationRequest(
+                system_prompt=GROUNDED_SYSTEM_PROMPT,
+                user_prompt=build_grounded_user_prompt(
+                    question=bundle.plan.normalized_question,
+                    formatted_context=context.formatted_text,
+                ),
+                max_tokens=self.settings.LLM_MAX_TOKENS,
+                temperature=self.settings.LLM_TEMPERATURE,
+                timeout_seconds=self.settings.LLM_TIMEOUT_SECONDS,
+                response_schema=DraftGenerationOutput.model_json_schema(),
             )
-            logger.error(
-                "Grounded generation failed due to model runtime timeout or outage",
-                extra={
-                    "hospital_id": str(hospital_id),
-                    "query_id": str(query_id),
-                    "provider": meta.provider,
-                    "model_id": meta.model_id,
-                    "error_type": exc.__class__.__name__,
-                    "duration_ms": gen_duration_ms,
-                },
-            )
-            fail_resp = AiResponse(
-                id=uuid4(),
-                hospital_id=hospital_id,
-                ai_query_id=query_id,
-                model_id=meta.model_id,
-                model_revision=meta.model_revision,
-                prompt_version=meta.prompt_version,
-                status="failed",
-                evidence_status="insufficient_evidence",
-                answer_text="Generation model runtime is unavailable.",
-                limitations_json=["Model runtime unavailable or timed out."],
-                response_json={"error_code": "MODEL_UNAVAILABLE"},
-            )
-            self.db.add(fail_resp)
-            self.db.commit()
-            raise AppError(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                code="MODEL_UNAVAILABLE",
-                message="The language model runtime is currently unavailable or timed out.",
-            ) from exc
-        except ModelInvalidOutputError:
-            gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
-            metrics_registry.record_rag_generation(
-                provider=meta.provider,
-                status="abstained",
-                evidence_status="insufficient_evidence",
-                duration_ms=gen_duration_ms,
-            )
-            logger.warning(
-                "Grounded generation abstained due to invalid model output schema",
-                extra={
-                    "hospital_id": str(hospital_id),
-                    "query_id": str(query_id),
-                    "provider": meta.provider,
-                    "model_id": meta.model_id,
-                    "duration_ms": gen_duration_ms,
-                },
-            )
-            abstain_limits = list(context.inherited_limitations) + [
-                "Model output failed strict structured schema validation; unvalidated output was withheld."
-            ]
-            abstain_resp = AiResponse(
-                id=uuid4(),
-                hospital_id=hospital_id,
-                ai_query_id=query_id,
-                model_id=meta.model_id,
-                model_revision=meta.model_revision,
-                prompt_version=meta.prompt_version,
-                status="abstained",
-                evidence_status="insufficient_evidence",
-                answer_text="Unable to produce a validated grounded response from the model output.",
-                limitations_json=abstain_limits,
-                response_json={"error_code": "INVALID_MODEL_OUTPUT"},
-            )
-            self.db.add(abstain_resp)
-            self.db.commit()
-            return QueryExecutionResult(
-                query_id=query_id,
-                response_id=abstain_resp.id,
-                patient_id=patient_id,
-                status="abstained",
-                evidence_status="insufficient_evidence",
-                answer=abstain_resp.answer_text,
-                limitations=abstain_limits,
-                citations=[],
-                structured_references=[],
-                model_metadata=meta,
-                guardrail_flags=["INVALID_MODEL_OUTPUT"],
-            )
+
+            try:
+                gen_response = self.model_gateway.generate(gen_request)
+                draft = validate_draft_generation_output(
+                    gen_response.structured_payload
+                    if gen_response.structured_payload is not None
+                    else gen_response.raw_text
+                )
+            except (ModelTimeoutError, ModelUnavailableError) as exc:
+                is_timeout = isinstance(exc, ModelTimeoutError)
+                error_code = "MODEL_TIMEOUT" if is_timeout else "MODEL_UNAVAILABLE"
+                http_status = (
+                    status.HTTP_504_GATEWAY_TIMEOUT
+                    if is_timeout
+                    else status.HTTP_503_SERVICE_UNAVAILABLE
+                )
+                fail_answer = (
+                    "Generation model runtime timed out."
+                    if is_timeout
+                    else "Generation model runtime is unavailable."
+                )
+                fail_limitation = (
+                    "Model generation exceeded the configured timeout before completing."
+                    if is_timeout
+                    else "Model runtime is currently unavailable."
+                )
+                fail_message = (
+                    "The language model runtime timed out before completing generation."
+                    if is_timeout
+                    else "The language model runtime is currently unavailable."
+                )
+                gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
+                metrics_registry.record_rag_generation(
+                    provider=meta.provider,
+                    status="failed",
+                    evidence_status="insufficient_evidence",
+                    duration_ms=gen_duration_ms,
+                )
+                logger.error(
+                    "Grounded generation failed due to model runtime timeout"
+                    if is_timeout
+                    else "Grounded generation failed due to model runtime outage",
+                    extra={
+                        "hospital_id": str(hospital_id),
+                        "query_id": str(query_id),
+                        "provider": meta.provider,
+                        "model_id": meta.model_id,
+                        "error_type": exc.__class__.__name__,
+                        "error_code": error_code,
+                        "duration_ms": gen_duration_ms,
+                    },
+                )
+                preserved_chunk_ids = [str(c.chunk_id) for c in bundle.evidence_chunks]
+                preserved_structured_refs = [
+                    {"record_type": r.record_type, "record_id": str(r.record_id)}
+                    for r in bundle.structured_records
+                ]
+                fail_resp = AiResponse(
+                    id=uuid4(),
+                    hospital_id=hospital_id,
+                    ai_query_id=query_id,
+                    model_id=meta.model_id,
+                    model_revision=meta.model_revision,
+                    prompt_version=meta.prompt_version,
+                    status="failed",
+                    evidence_status="insufficient_evidence",
+                    answer_text=fail_answer,
+                    limitations_json=[fail_limitation],
+                    response_json={
+                        "error_code": error_code,
+                        "failure_stage": "generation",
+                        "retrieval_preserved": True,
+                        "chunk_count": len(bundle.evidence_chunks),
+                        "structured_record_count": len(bundle.structured_records),
+                        "retrieved_chunk_ids": preserved_chunk_ids,
+                        "structured_references": preserved_structured_refs,
+                    },
+                )
+                self.db.add(fail_resp)
+                self.db.commit()
+                raise AppError(
+                    status_code=http_status,
+                    code=error_code,
+                    message=fail_message,
+                    details=[
+                        {
+                            "failure_stage": "generation",
+                            "query_id": str(query_id),
+                            "retrieval_preserved": True,
+                            "chunk_count": len(bundle.evidence_chunks),
+                            "structured_record_count": len(bundle.structured_records),
+                        }
+                    ],
+                ) from exc
+            except ModelInvalidOutputError:
+                gen_duration_ms = round((time.perf_counter() - gen_started) * 1000, 2)
+                metrics_registry.record_rag_generation(
+                    provider=meta.provider,
+                    status="abstained",
+                    evidence_status="insufficient_evidence",
+                    duration_ms=gen_duration_ms,
+                )
+                logger.warning(
+                    "Grounded generation abstained due to invalid model output schema",
+                    extra={
+                        "hospital_id": str(hospital_id),
+                        "query_id": str(query_id),
+                        "provider": meta.provider,
+                        "model_id": meta.model_id,
+                        "duration_ms": gen_duration_ms,
+                    },
+                )
+                abstain_limits = list(context.inherited_limitations) + [
+                    "Model output failed strict structured schema validation; unvalidated output was withheld."
+                ]
+                abstain_resp = AiResponse(
+                    id=uuid4(),
+                    hospital_id=hospital_id,
+                    ai_query_id=query_id,
+                    model_id=meta.model_id,
+                    model_revision=meta.model_revision,
+                    prompt_version=meta.prompt_version,
+                    status="abstained",
+                    evidence_status="insufficient_evidence",
+                    answer_text="Unable to produce a validated grounded response from the model output.",
+                    limitations_json=abstain_limits,
+                    response_json={"error_code": "INVALID_MODEL_OUTPUT"},
+                )
+                self.db.add(abstain_resp)
+                self.db.commit()
+                return QueryExecutionResult(
+                    query_id=query_id,
+                    response_id=abstain_resp.id,
+                    patient_id=patient_id,
+                    status="abstained",
+                    evidence_status="insufficient_evidence",
+                    answer=abstain_resp.answer_text,
+                    limitations=abstain_limits,
+                    citations=[],
+                    structured_references=[],
+                    model_metadata=meta,
+                    guardrail_flags=["INVALID_MODEL_OUTPUT"],
+                )
 
         # Server-side citation provenance verification and output guardrails
         citation_report = self.citation_resolver.resolve_and_verify(
@@ -380,7 +541,7 @@ class GroundedGenerationService:
             )
         )
         inherited_limits = list(context.inherited_limitations)
-        if not meta.verified and meta.verification_note:
+        if demographic_draft is None and not meta.verified and meta.verification_note:
             inherited_limits.append(meta.verification_note)
 
         guardrail_res = validate_generated_output(

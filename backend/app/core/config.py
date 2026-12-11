@@ -144,6 +144,9 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int = Field(default=1024, ge=64, le=8192)
     LLM_MAX_CONTEXT_CHARS: int = Field(default=8000, ge=500, le=64000)
     LLM_TEMPERATURE: float = Field(default=0.0, ge=0.0, le=1.0)
+    LLM_NUM_GPU: Optional[int] = Field(default=None, ge=0, le=200)
+    LLM_NUM_CTX: int = Field(default=4096, ge=512, le=131072)
+    LLM_KEEP_ALIVE: str = Field(default="10m")
     PROMPT_VERSION: str = Field(default="grounded-emr-v1")
 
     # Query rewriting and expansion (Task 17)

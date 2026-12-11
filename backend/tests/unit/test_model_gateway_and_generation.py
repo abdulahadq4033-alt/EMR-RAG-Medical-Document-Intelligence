@@ -474,3 +474,91 @@ def test_grounded_generation_insufficient_evidence_schema_rejection_and_outage(
         )
     assert err.value.status_code == 503
     assert err.value.code == "MODEL_UNAVAILABLE"
+    assert err.value.details[0]["failure_stage"] == "generation"
+    assert err.value.details[0]["retrieval_preserved"] is True
+    assert err.value.details[0]["chunk_count"] == 1
+
+    # 5. Model timeout returns distinct 504 MODEL_TIMEOUT without masking it as MODEL_UNAVAILABLE
+    gw_timeout = _StubGateway(raise_exc=ModelTimeoutError("Ollama read timed out"))
+    svc_timeout = GroundedGenerationService(
+        db=_StubDbSession(),  # type: ignore[arg-type]
+        retrieval_service=_StubRetrievalService(evidence_bundle),  # type: ignore[arg-type]
+        model_gateway=gw_timeout,
+        settings=unit_settings,
+    )
+    with pytest.raises(AppError) as err_timeout:
+        svc_timeout.execute_patient_query(
+            hospital_id=hid, user_id=uid, patient_id=pid, question="Summarize glucose"
+        )
+    assert err_timeout.value.status_code == 504
+    assert err_timeout.value.code == "MODEL_TIMEOUT"
+    assert err_timeout.value.details[0]["failure_stage"] == "generation"
+    assert err_timeout.value.details[0]["retrieval_preserved"] is True
+
+
+def test_ollama_http_500_cuda_fallback_and_health_ps() -> None:
+    calls: list[dict[str, object]] = []
+    valid_json = json.dumps(
+        {
+            "evidence_status": "answered",
+            "answer": "HbA1c is 6.8%.",
+            "limitations": [],
+            "citations": [],
+            "structured_references": [],
+        }
+    )
+
+    def _cuda_retry_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "medgemma2:e4b-q4_K_M"}]})
+        if request.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [{"name": "medgemma2:e4b-q4_K_M"}]})
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={"capabilities": ["completion", "thinking"]})
+        if request.url.path == "/api/chat":
+            body = json.loads(request.content.decode("utf-8"))
+            calls.append(body)
+            opts = body.get("options") or {}
+            if "num_gpu" not in opts:
+                return httpx.Response(
+                    500,
+                    json={"error": "llama-server process has terminated: CUDA error"},
+                )
+            assert opts["num_gpu"] == 0
+            return httpx.Response(200, json={"message": {"content": valid_json}})
+        return httpx.Response(404)
+
+    gw = OllamaModelGateway(
+        base_url="http://127.0.0.1:11434",
+        model_id="medgemma2:e4b-q4_K_M",
+        model_revision="e4b",
+        prompt_version="grounded-emr-v1",
+        client=httpx.Client(transport=httpx.MockTransport(_cuda_retry_handler)),
+    )
+    health = gw.health_check()
+    assert health["available"] is True
+    assert health["model_present"] is True
+    assert health["model_loaded"] is True
+
+    res = gw.generate(GenerationRequest(system_prompt="s", user_prompt="u"))
+    assert len(calls) == 2
+    assert res.structured_payload is not None
+    assert res.structured_payload["answer"] == "HbA1c is 6.8%."
+
+    # Non-CUDA HTTP 500 surfaces explicit HTTP status error without fabricating output
+    def _http_500_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={"capabilities": ["completion"]})
+        return httpx.Response(500, json={"error": "internal server failure"})
+
+    gw_500 = OllamaModelGateway(
+        base_url="http://127.0.0.1:11434",
+        model_id="qwen2.5:7b",
+        model_revision="local",
+        prompt_version="grounded-emr-v1",
+        num_gpu=10,
+        client=httpx.Client(transport=httpx.MockTransport(_http_500_handler)),
+    )
+    with pytest.raises(ModelUnavailableError) as err_500:
+        gw_500.generate(GenerationRequest(system_prompt="s", user_prompt="u"))
+    assert "HTTP 500" in str(err_500.value)

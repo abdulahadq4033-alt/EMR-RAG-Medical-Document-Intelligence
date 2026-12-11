@@ -137,6 +137,11 @@ _TEMPORAL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
 )
 
+_DEICTIC_PATIENT_REF_RE = re.compile(
+    r"\b(?:this|that)\s+patient(?:'s)?\b",
+    re.IGNORECASE,
+)
+
 _PRONOUN_OR_ELLIPSIS_RE = re.compile(
     r"\b(it|its|that|this|they|them|those|previous\s+value|prior\s+value|earlier\s+value|"
     r"last\s+value|higher\s+now|lower\s+now|same\s+dose|that\s+dose|that\s+medication|"
@@ -341,7 +346,8 @@ def rewrite_medical_query(
     temporal = extract_temporal_constraints(expanded)
     ambiguity_indicators: list[str] = []
 
-    has_unresolved_ref = bool(_PRONOUN_OR_ELLIPSIS_RE.search(expanded))
+    anaphor_scan_text = _DEICTIC_PATIENT_REF_RE.sub("the patient", expanded)
+    has_unresolved_ref = bool(_PRONOUN_OR_ELLIPSIS_RE.search(anaphor_scan_text))
     if has_unresolved_ref and not query_entities:
         ambiguity_indicators.append("unresolved_anaphoric_reference")
 

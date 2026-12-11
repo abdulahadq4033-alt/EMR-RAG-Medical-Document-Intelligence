@@ -32,7 +32,13 @@ class DraftStructuredReference(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    record_type: Literal["patient", "appointment", "encounter", "document_metadata"]
+    record_type: Literal[
+        "patient",
+        "appointment",
+        "encounter",
+        "clinical_note",
+        "document_metadata",
+    ]
     record_id: UUID
 
 

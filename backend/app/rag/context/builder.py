@@ -41,7 +41,8 @@ def assemble_rag_context(
             "Vector retrieval was unavailable; document results reflect PostgreSQL lexical search only."
         )
 
-    for rec in bundle.structured_records:
+    def _append_structured(rec) -> bool:
+        nonlocal used_chars, truncated
         entry = (
             f'<structured_record type="{rec.record_type}" id="{rec.record_id}" '
             f'source_kind="{rec.source_kind}" status="{rec.status}" '
@@ -51,12 +52,14 @@ def assemble_rag_context(
         )
         if used_chars + len(entry) + 1 > max_context_chars:
             truncated = True
-            break
+            return False
         sections.append(entry)
         used_chars += len(entry) + 1
         included_structured.append(str(rec.record_id))
+        return True
 
-    for chunk in bundle.evidence_chunks:
+    def _append_chunk(chunk) -> bool:
+        nonlocal used_chars, truncated
         pages_str = ",".join(str(p) for p in chunk.page_numbers)
         methods_str = ",".join(chunk.extraction_methods) or "unknown"
         warnings_str = ",".join(chunk.quality_warnings) or "none"
@@ -101,10 +104,38 @@ def assemble_rag_context(
         )
         if used_chars + len(entry) + 1 > max_context_chars:
             truncated = True
-            break
+            return False
         sections.append(entry)
         used_chars += len(entry) + 1
         included_chunks.append(str(chunk.chunk_id))
+        return True
+
+    doc_priority_tasks = {
+        "lab_result_summary",
+        "medication_lookup",
+        "document_lookup",
+        "cross_document_comparison",
+    }
+    if bundle.plan.task_type in doc_priority_tasks and bundle.evidence_chunks:
+        primary_structured = [r for r in bundle.structured_records if r.record_type == "patient"]
+        secondary_structured = [r for r in bundle.structured_records if r.record_type != "patient"]
+        for rec in primary_structured:
+            if not _append_structured(rec):
+                break
+        for chunk in bundle.evidence_chunks:
+            if not _append_chunk(chunk):
+                break
+        if not truncated:
+            for rec in secondary_structured:
+                if not _append_structured(rec):
+                    break
+    else:
+        for rec in bundle.structured_records:
+            if not _append_structured(rec):
+                break
+        for chunk in bundle.evidence_chunks:
+            if not _append_chunk(chunk):
+                break
 
     for conflict in getattr(bundle, "detected_conflicts", ()) or ():
         limitations.append(f"{conflict.summary}. {conflict.advisory_note}")

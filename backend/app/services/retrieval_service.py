@@ -215,10 +215,13 @@ class AuthorizedRetrievalService:
         # 5. Structured PostgreSQL retrieval (if enabled)
         structured_records: tuple[StructuredRecordItem, ...] = ()
         if active_plan.retrieve_structured:
-            structured_res = self.structured.retrieve(
-                hospital_id=hospital_id,
-                patient_id=patient_id,
-            )
+            ret_struct_kwargs: dict[str, object] = {
+                "hospital_id": hospital_id,
+                "patient_id": patient_id,
+            }
+            if encounter_id is not None:
+                ret_struct_kwargs["encounter_id"] = encounter_id
+            structured_res = self.structured.retrieve(**ret_struct_kwargs)  # type: ignore[arg-type]
             structured_records = structured_res.records
 
         effective_retrieval_mode: RetrievalMode = retrieval_mode or (
@@ -286,66 +289,70 @@ class AuthorizedRetrievalService:
             )
 
         # 6. Hybrid (or parent-child) retrieval + DB revalidation according to rewrite strategy
-        if effective_strategy == "original_only" or rewritten_text == validated.normalized_question:
-            chosen_plan = orig_plan if effective_strategy == "original_only" else rewritten_plan
-            hybrid_res = _run_retriever_for_plan(chosen_plan, fetch_k)
-        elif effective_strategy == "rewritten_only":
-            hybrid_res = _run_retriever_for_plan(rewritten_plan, fetch_k)
-        else:
-            # dual_rrf: retrieve with both original and rewritten queries, then fuse via RRF
-            candidate_top_k = min(25, max(fetch_k, fetch_k * 2))
-            orig_res = _run_retriever_for_plan(orig_plan, candidate_top_k)
-            rew_res = _run_retriever_for_plan(rewritten_plan, candidate_top_k)
-            hybrid_res = merge_hybrid_results_rrf(
-                primary=rew_res,
-                secondary=orig_res,
-                top_k=fetch_k,
-            )
-
-        warnings = list(hybrid_res.warnings)
-        final_chunks = annotate_temporal_chunks(
-            chunks=hybrid_res.chunks,
-            structured_records=structured_records,
-        )
-        if temporal_enabled and temporal_analysis.intent != "none":
-            final_chunks = select_and_order_temporal_chunks(
-                chunks=final_chunks,
-                query_analysis=temporal_analysis,
-                question=temporal_query_text,
-                top_k=max(top_k, len(final_chunks)) if use_reranker else top_k,
-            )
-
+        warnings: list[str] = []
+        final_chunks: tuple[RetrievedEvidenceChunk, ...] = ()
         reranked = False
         reranker_model_id: str | None = None
-        if use_reranker and self.reranker is not None:
-            rerank_query = (
-                validated.normalized_question
-                if effective_strategy == "original_only"
-                else rewritten_text
-            )
-            final_chunks, rerank_warnings, reranked = rerank_evidence_chunks(
-                query=rerank_query,
-                chunks=final_chunks,
-                reranker=self.reranker,
-                top_k=top_k,
-            )
-            warnings.extend(rerank_warnings)
-            if reranked:
-                reranker_model_id = self.reranker.metadata.model_id
-
         relevant_conflicts: tuple[DetectedConflict, ...] = ()
-        if contradiction_enabled and final_chunks:
-            all_conflicts = detect_bundle_conflicts(
-                chunks=final_chunks,
+
+        if active_plan.retrieve_unstructured:
+            if effective_strategy == "original_only" or rewritten_text == validated.normalized_question:
+                chosen_plan = orig_plan if effective_strategy == "original_only" else rewritten_plan
+                hybrid_res = _run_retriever_for_plan(chosen_plan, fetch_k)
+            elif effective_strategy == "rewritten_only":
+                hybrid_res = _run_retriever_for_plan(rewritten_plan, fetch_k)
+            else:
+                # dual_rrf: retrieve with both original and rewritten queries, then fuse via RRF
+                candidate_top_k = min(25, max(fetch_k, fetch_k * 2))
+                orig_res = _run_retriever_for_plan(orig_plan, candidate_top_k)
+                rew_res = _run_retriever_for_plan(rewritten_plan, candidate_top_k)
+                hybrid_res = merge_hybrid_results_rrf(
+                    primary=rew_res,
+                    secondary=orig_res,
+                    top_k=fetch_k,
+                )
+
+            warnings = list(hybrid_res.warnings)
+            final_chunks = annotate_temporal_chunks(
+                chunks=hybrid_res.chunks,
                 structured_records=structured_records,
-                precedence_mode=precedence_mode,
             )
-            relevant_conflicts = filter_relevant_conflicts(
-                conflicts=all_conflicts,
-                question=validated.normalized_question,
-            )
-            if relevant_conflicts:
-                warnings.append("conflicting_evidence_detected")
+            if temporal_enabled and temporal_analysis.intent != "none":
+                final_chunks = select_and_order_temporal_chunks(
+                    chunks=final_chunks,
+                    query_analysis=temporal_analysis,
+                    question=temporal_query_text,
+                    top_k=max(top_k, len(final_chunks)) if use_reranker else top_k,
+                )
+
+            if use_reranker and self.reranker is not None:
+                rerank_query = (
+                    validated.normalized_question
+                    if effective_strategy == "original_only"
+                    else rewritten_text
+                )
+                final_chunks, rerank_warnings, reranked = rerank_evidence_chunks(
+                    query=rerank_query,
+                    chunks=final_chunks,
+                    reranker=self.reranker,
+                    top_k=top_k,
+                )
+                warnings.extend(rerank_warnings)
+                if reranked:
+                    reranker_model_id = self.reranker.metadata.model_id
+
+            if contradiction_enabled and final_chunks:
+                all_conflicts = detect_bundle_conflicts(
+                    chunks=final_chunks,
+                    structured_records=structured_records,
+                    precedence_mode=precedence_mode,
+                )
+                relevant_conflicts = filter_relevant_conflicts(
+                    conflicts=all_conflicts,
+                    question=validated.normalized_question,
+                )
+                if relevant_conflicts:
+                    warnings.append("conflicting_evidence_detected")
 
         if not structured_records and not final_chunks:
             warnings.append("no_matching_evidence_found")

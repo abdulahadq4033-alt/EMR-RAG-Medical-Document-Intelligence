@@ -5,6 +5,7 @@ import re
 from typing import Literal
 
 QueryTaskType = Literal[
+    "demographic_lookup",
     "document_lookup",
     "timeline_summary",
     "lab_result_summary",
@@ -46,12 +47,18 @@ _TASK_RULES: tuple[tuple[QueryTaskType, tuple[str, ...]], ...] = (
     ("cross_document_comparison", ("compare", "comparison", "conflict", "discrepancy", "differ", "between documents")),
     ("lab_result_summary", ("lab", "laboratory", "glucose", "hba1c", "hemoglobin", "sodium", "potassium", "creatinine", "panel", "test result")),
     ("medication_lookup", ("medication", "medications", "prescription", "prescribed", "dose", "dosage", "drug", "mg", "tablet")),
-    ("encounter_summary", ("encounter", "visit", "chief complaint", "assessment", "discharge", "admission", "progress note")),
+    ("encounter_summary", ("encounter", "visit", "chief complaint", "assessment", "discharge", "admission", "progress note", "soap", "subjective", "objective", "plan", "vitals")),
     ("timeline_summary", ("timeline", "history", "chronological", "recent", "appointments", "over time")),
     ("document_lookup", ("document", "pdf", "report", "upload", "page", "scan")),
 )
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{1,40}")
+_DEMOGRAPHIC_RE = re.compile(
+    r"\b(age|how\s+old|years\s+old|date\s+of\s+birth|dob|birth\s*date|birthday|"
+    r"sex|gender|mrn|medical\s+record\s+number|full\s+name|patient(?:'s)?\s+name|"
+    r"demographics?)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -93,6 +100,9 @@ def plan_patient_query(
             task_type = candidate_task
             break
 
+    if task_type == "general_record_summary" and _DEMOGRAPHIC_RE.search(normalized_question):
+        task_type = "demographic_lookup"
+
     preferred_doc_types: list[str] = []
     if task_type == "lab_result_summary":
         preferred_doc_types.append("lab_report")
@@ -106,6 +116,6 @@ def plan_patient_query(
         normalized_question=normalized_question,
         search_terms=extract_search_terms(normalized_question),
         retrieve_structured=include_structured_records,
-        retrieve_unstructured=True,
+        retrieve_unstructured=(task_type != "demographic_lookup"),
         preferred_document_types=tuple(preferred_doc_types),
     )

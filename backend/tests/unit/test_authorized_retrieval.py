@@ -8,7 +8,7 @@ import pytest
 
 from app.core.exceptions import AppError
 from app.guardrails.input.query_guard import validate_query_input
-from app.models.clinical import Appointment, Encounter, Patient
+from app.models.clinical import Appointment, ClinicalNote, Encounter, Patient
 from app.models.document import Document, DocumentChunk, DocumentVersion
 from app.rag.embeddings import DeterministicHashEmbeddingAdapter, EmbeddingUnavailableError
 from app.rag.indexing import ChromaVectorIndex, VectorRecordInput
@@ -88,6 +88,7 @@ class _MultiTenantMemorySession:
         patients: list[Patient],
         appointments: list[Appointment],
         encounters: list[Encounter],
+        clinical_notes: list[ClinicalNote] | None = None,
         documents: list[Document],
         versions: list[DocumentVersion],
         chunks: list[DocumentChunk],
@@ -95,6 +96,7 @@ class _MultiTenantMemorySession:
         self.patients = {p.id: p for p in patients}
         self.appointments = appointments
         self.encounters = encounters
+        self.clinical_notes = clinical_notes or []
         self.documents = {d.id: d for d in documents}
         self.versions = {v.id: v for v in versions}
         self.chunks = chunks
@@ -132,6 +134,12 @@ class _MultiTenantMemorySession:
             hid, pid = self._extract_hp(bound)
             return _FakeResult(
                 [e for e in self.encounters if e.hospital_id == hid and e.patient_id == pid]
+            )
+
+        if "FROM clinical_notes" in sql:
+            hid, pid = self._extract_hp(bound)
+            return _FakeResult(
+                [n for n in self.clinical_notes if n.hospital_id == hid and n.patient_id == pid]
             )
 
         if "FROM documents" in sql and "FROM document_chunks" not in sql:
@@ -495,3 +503,91 @@ def test_authorized_retrieval_zero_cross_patient_and_cross_tenant_leakage() -> N
     assert "vector_retrieval_unavailable" in degraded.warnings
     assert [c.chunk_id for c in degraded.evidence_chunks] == [ch_a1.id]
     assert degraded.evidence_chunks[0].retrieval_sources == ("lexical",)
+
+
+def test_structured_clinical_note_soap_retrieval_and_isolation() -> None:
+    hosp_a = uuid4()
+    hosp_b = uuid4()
+    pat_a = uuid4()
+    pat_b = uuid4()
+    enc_a = uuid4()
+    enc_b = uuid4()
+    author_id = uuid4()
+
+    p_a = Patient(
+        id=pat_a,
+        hospital_id=hosp_a,
+        medical_record_number="MRN-SOAP-A",
+        first_name="John",
+        last_name="Doe",
+        date_of_birth=date(1991, 5, 10),
+        sex="male",
+        status="active",
+    )
+    p_b = Patient(
+        id=pat_b,
+        hospital_id=hosp_b,
+        medical_record_number="MRN-SOAP-B",
+        first_name="Other",
+        last_name="Patient",
+        date_of_birth=date(1980, 1, 1),
+        sex="female",
+        status="active",
+    )
+    note_a = ClinicalNote(
+        id=uuid4(),
+        hospital_id=hosp_a,
+        patient_id=pat_a,
+        encounter_id=enc_a,
+        author_user_id=author_id,
+        note_type="soap",
+        status="final",
+        subjective="Routine diabetes follow-up",
+        objective="BP 130/84 mmHg; HbA1c 6.8%",
+        vitals_json={"systolic_bp_mmhg": 120, "diastolic_bp_mmhg": 80},
+        assessment="Type 2 diabetes mellitus",
+        plan="Continue metformin and review readings",
+    )
+    note_b = ClinicalNote(
+        id=uuid4(),
+        hospital_id=hosp_b,
+        patient_id=pat_b,
+        encounter_id=enc_b,
+        author_user_id=author_id,
+        note_type="soap",
+        status="final",
+        subjective="Secret cross-tenant SOAP note",
+        objective="BP 180/110 mmHg",
+        vitals_json={},
+        assessment="Hypertensive urgency",
+        plan="Admit",
+    )
+    db = _MultiTenantMemorySession(
+        patients=[p_a, p_b],
+        appointments=[],
+        encounters=[],
+        clinical_notes=[note_a, note_b],
+        documents=[],
+        versions=[],
+        chunks=[],
+    )
+    service = AuthorizedRetrievalService(
+        db=db,  # type: ignore[arg-type]
+        vector_index=None,
+        embedding_adapter=None,
+    )
+    bundle = service.retrieve_patient_context(
+        hospital_id=hosp_a,
+        patient_id=pat_a,
+        question="What is documented in the patient's SOAP assessment and plan?",
+    )
+    assert bundle.plan.task_type == "encounter_summary"
+    soap_records = [r for r in bundle.structured_records if r.record_type == "clinical_note"]
+    assert len(soap_records) == 1
+    assert soap_records[0].record_id == note_a.id
+    assert soap_records[0].data["assessment"] == "Type 2 diabetes mellitus"
+    assert soap_records[0].data["vitals"] == {
+        "systolic_bp_mmhg": 120,
+        "diastolic_bp_mmhg": 80,
+        "blood_pressure": "120/80 mmHg",
+    }

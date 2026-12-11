@@ -5,9 +5,13 @@ from dataclasses import dataclass
 import hashlib
 import math
 import struct
+from threading import Lock
 from typing import Protocol
 
 from app.core.config import Settings
+
+_EMBEDDING_CACHE_LOCK = Lock()
+_EMBEDDING_MODEL_CACHE: dict[tuple[str, str, bool], object] = {}
 
 
 class EmbeddingError(RuntimeError):
@@ -84,19 +88,31 @@ class SentenceTransformerEmbeddingAdapter:
     def _load_model(self):
         if self._model is not None:
             return self._model
-        try:
-            from sentence_transformers import SentenceTransformer
+        cache_key = (
+            self._metadata.model_id,
+            self._metadata.model_revision,
+            self._local_files_only,
+        )
+        with _EMBEDDING_CACHE_LOCK:
+            cached = _EMBEDDING_MODEL_CACHE.get(cache_key)
+            if cached is not None:
+                self._model = cached
+                return cached
+            try:
+                from sentence_transformers import SentenceTransformer
 
-            self._model = SentenceTransformer(
-                self._metadata.model_id,
-                revision=self._metadata.model_revision,
-                local_files_only=self._local_files_only,
-            )
-            return self._model
-        except Exception as exc:
-            raise EmbeddingUnavailableError(
-                f"Embedding model '{self._metadata.model_id}' is unavailable."
-            ) from exc
+                model = SentenceTransformer(
+                    self._metadata.model_id,
+                    revision=self._metadata.model_revision,
+                    local_files_only=self._local_files_only,
+                )
+                _EMBEDDING_MODEL_CACHE[cache_key] = model
+                self._model = model
+                return model
+            except Exception as exc:
+                raise EmbeddingUnavailableError(
+                    f"Embedding model '{self._metadata.model_id}' is unavailable."
+                ) from exc
 
     def embed_texts(self, texts: Sequence[str]) -> EmbeddingResult:
         if not texts:

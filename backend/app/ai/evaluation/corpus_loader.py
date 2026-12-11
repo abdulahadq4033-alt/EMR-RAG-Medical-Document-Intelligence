@@ -145,6 +145,9 @@ class EvalMemorySession:
                 [e for e in self.encounters if e.hospital_id == hid and e.patient_id == pid]
             )
 
+        if "FROM clinical_notes" in sql:
+            return _FakeEvalResult([])
+
         if "FROM documents" in sql and "FROM document_chunks" not in sql and "FROM document_versions" not in sql:
             hid, pid = self._extract_hospital_patient(bound)
             return _FakeEvalResult(
