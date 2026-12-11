@@ -1,6 +1,6 @@
 # EMR-RAG-Medical-Document-Intelligence
 
-A local-first, multi-tenant Electronic Medical Records (EMR) and clinical document intelligence system built with FastAPI, PostgreSQL (with Row-Level Security), MinIO, Redis/Celery, ChromaDB, React/TypeScript, and a provider-neutral local LLM gateway (targeting Ollama / MedGemma 2 E4B).
+A multi-tenant Electronic Medical Records (EMR) and clinical document intelligence system built with FastAPI, PostgreSQL (with Row-Level Security), MinIO, Redis/Celery, ChromaDB, React/TypeScript, and a provider-neutral local LLM gateway (targeting Ollama / MedGemma 2 E4B).
 
 > **Educational & Synthetic-Data Boundary:** This repository is a local-first prototype designed exclusively for **synthetic patient data**. It is **not** a certified medical device, diagnostic engine, prescribing tool, or clinical decision-support system, and must **never** be used with real Protected Health Information (PHI) or in production clinical care without independent security, privacy, legal, and clinical validation.
 
